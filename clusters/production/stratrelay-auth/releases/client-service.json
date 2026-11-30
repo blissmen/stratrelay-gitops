@@ -1,5 +1,5 @@
 {
   "repository": "strat-relay/client-service",
-  "commit": "a7a4675439f463bbb15cccf4ed8300b4153c87ff",
-  "image": "ghcr.io/strat-relay/client-service@sha256:ff815d159931fae8463923798f8c9bdab7cc5064f2bacbedba0b49679b074ae5"
+  "commit": "b090e1b58ed82cac2116f95d920a06fdb832e868",
+  "image": "ghcr.io/strat-relay/client-service@sha256:ff6e06427c1d4dc1b795890d9a028bdf2aacae3ed15280c936a27ecd555cbb65"
 }
