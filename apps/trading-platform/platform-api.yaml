@@ -117,6 +117,10 @@ spec:
               value: "true"
             - name: SIGNAL_ANALYSIS_REDIS_URL
               value: redis://:$(REDIS_PASSWORD)@trading-redis.trading.svc:6379/0
+            # Strategy overlays project original evaluation records onto the chart.
+            # Requires price-action-observer evaluation records in the database.
+            - name: SIGNAL_ANALYSIS_STRATEGY_OVERLAYS
+              value: "true"
           volumeMounts:
             - name: platform-config
               mountPath: /etc/platform-config
@@ -190,7 +194,7 @@ metadata:
 spec:
   type: ClusterIP
   selector:
-    app.kubernetes.io/name: control-api
+    app.kubernetes.io/name: platform-signals-api
   ports:
     - name: http
       port: 22350
