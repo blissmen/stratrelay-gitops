@@ -38,6 +38,10 @@ resources:
   - unified-outcome-resolver.yaml
   - cloudflared.yaml
 
+  # Universal objective monitoring service (P1-04). OBJ_MONITOR_ENABLED=false
+  # until operational acceptance: staging smoke-test + manual checkpoint verification.
+  - objective-monitor-workload.yaml
+
   # Staged research canary; activation is a separate reviewed change.
   - strategy-library-canary.yaml
   - strategy-library-canary-network.yaml

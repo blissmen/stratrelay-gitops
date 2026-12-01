@@ -1,0 +1,98 @@
+# Universal objective monitoring service — P1-04
+#
+# Discovers signals with registered profit-eligible objectives, fetches
+# completed candles, and drives ObjectiveMonitor.process_candle() for each
+# unprocessed bar in chronological order.
+#
+# DISABLED by default: OBJ_MONITOR_ENABLED is set to "false".
+# Enable only after:
+#   1. Deployment smoke-test on staging confirms discovery query returns
+#      eligible signals and checkpoint advances.
+#   2. At least one complete tick cycle logged at INFO level with no errors.
+#   3. No spurious outbox events observed in platform.outbox_events.
+#
+# This service only writes to:
+#   strategy.signal_objective_events
+#   strategy.signal_objective_checkpoints
+#   platform.outbox_events (only for live, non-historical eligible events)
+#
+# This service NEVER writes to:
+#   strategy.entry_signal_outcomes  (canonical outcomes)
+#   execution_*                     (execution routing)
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: objective-monitor
+  namespace: trading
+  labels:
+    app: objective-monitor
+  annotations:
+    stratrelay.io/purpose: "universal-objective-monitoring"
+    stratrelay.io/pr: "423"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: objective-monitor
+  progressDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app: objective-monitor
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      containers:
+        - name: objective-monitor
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:f8af4b79eda485c8c8af7ba93e2cbbd447a1944c7bc57cbb89ffe61f441711f8
+          imagePullPolicy: IfNotPresent
+          command: [python, scripts/objective_monitor_service.py]
+          envFrom:
+            - secretRef:
+                name: trading-runtime-endpoints
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: trading-redis-auth
+                  key: password
+            - name: MARKET_DATA_REDIS_URL
+              value: "redis://:$(REDIS_PASSWORD)@trading-redis.trading.svc:6379/0"
+            # Keep disabled until operational acceptance is complete.
+            # Set to "true" only after staging smoke-test and manual verification.
+            - name: OBJ_MONITOR_ENABLED
+              value: "false"
+            - name: OBJ_MONITOR_INTERVAL
+              value: "5"
+            - name: OBJ_MONITOR_LIMIT
+              value: "50"
+            - name: EXECUTION_AUTHORITY_MODE
+              value: "DISABLED"
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          livenessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - "import os; assert os.environ.get('OBJ_MONITOR_ENABLED') is not None"
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - "import os; assert os.environ.get('OBJ_MONITOR_ENABLED') is not None"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 2
+      serviceAccountName: trading-runtime
+      restartPolicy: Always
