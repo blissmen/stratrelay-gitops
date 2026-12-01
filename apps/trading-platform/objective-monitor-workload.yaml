@@ -45,7 +45,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: objective-monitor
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:f8af4b79eda485c8c8af7ba93e2cbbd447a1944c7bc57cbb89ffe61f441711f8
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:c08de839e6147d237bc64ec85b3315300e8122e6b51c1cbade2dd16c195c282d
           imagePullPolicy: IfNotPresent
           command: [python, scripts/objective_monitor_service.py]
           envFrom:
