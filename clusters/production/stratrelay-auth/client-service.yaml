@@ -66,6 +66,10 @@ spec:
                 secretKeyRef:
                   name: stratrelay-auth-secrets
                   key: nats-url
+            # Replays retained signal events from the earliest active entitlement
+            # after the canonical-ref migration; receipt uniqueness makes this safe.
+            - name: NATS_SIGNAL_REPLAY_ENABLED
+              value: "true"
             - name: INTERNAL_API_KEY
               valueFrom:
                 secretKeyRef:
