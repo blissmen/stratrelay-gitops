@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: runtime
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:6457786cf4a6aa70733e3af861a0e85553fd763b8352fc8d39f461e72eef612d
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:f558323461078c21e5120c4bd92f4f2461c828586e777e6abfcb056994673ee3
           imagePullPolicy: IfNotPresent
           command: [python, -m, execution_v2.runtime]
           envFrom:
