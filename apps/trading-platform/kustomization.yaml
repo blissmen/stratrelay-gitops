@@ -1,6 +1,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - kojo-v4-fresh-observers-config.yaml
   - trendline-20261102t020642-47b08ed
   - mt5-daily-20261031t181132-5ec8c13
   - mt5-intraday-20261031t181132-5ec8c13
@@ -71,6 +72,7 @@ resources:
 
 # Credential verified before enrollment; strategies remain in their existing modes.
 patches:
+  - path: kojo-v4-fresh-observers.patch.yaml
   - path: context-v1-postgres-runtime.patch.yaml
   - path: swing-position-20261031-r2/collector.patch.json
   - path: swing-position-20261031-r2/relay.patch.json
