@@ -14,6 +14,7 @@ resources:
   - research-continuations-20261031.json
   - swing-position-20261031-r2
   - research-continuation-20261104.yaml
+  - research-continuation-20261202.yaml
   - platform-api.yaml
   - platform-api-router.yaml
   - platform-realtime-api.yaml

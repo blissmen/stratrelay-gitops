@@ -301,13 +301,13 @@
               {
                 "name": "daily-manifest",
                 "configMap": {
-                  "name": "mt5-daily-20261031t181132-5ec8c13-manifest"
+                  "name": "mt5-daily-20261202-r6-manifest"
                 }
               },
               {
                 "name": "swing-manifest",
                 "configMap": {
-                  "name": "swing-position-20261104-r5-manifest"
+                  "name": "swing-position-20261202-r6-manifest"
                 }
               },
               {
