@@ -46,6 +46,8 @@ spec:
               value: "https://console.stratrelay.app"
             - name: PLATFORM_REALTIME_PORT
               value: "22352"
+            - name: STRATEGIES_CACHE_TTL_SECONDS
+              value: "300"
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
