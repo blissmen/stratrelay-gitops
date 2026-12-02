@@ -32,6 +32,7 @@ metadata: {name: mt5-counterpart-daily-observer, namespace: trading}
 spec:
   template:
     spec:
+      initContainers: [{$patch: replace}]
       containers:
         - {name: observer, image: ghcr.io/strat-relay/trading-platform-runtime@sha256:5af1f301560e86d8c287109a33d12b0ee05ec04e6184df5ca9804058f6ee5407}
       volumes: [{$patch: replace}, {name: manifest, configMap: {name: mt5-daily-20261202-r6-manifest}}, {name: tmp, emptyDir: {}}]
@@ -42,6 +43,7 @@ metadata: {name: mt5-counterpart-daily-orchestrator, namespace: trading}
 spec:
   template:
     spec:
+      initContainers: [{$patch: replace}]
       containers:
         - {name: orchestrator, image: ghcr.io/strat-relay/trading-platform-runtime@sha256:5af1f301560e86d8c287109a33d12b0ee05ec04e6184df5ca9804058f6ee5407}
       volumes: [{$patch: replace}, {name: manifest, configMap: {name: mt5-daily-20261202-r6-manifest}}, {name: tmp, emptyDir: {}}]
@@ -52,6 +54,7 @@ metadata: {name: swing-position-v1-observer, namespace: trading}
 spec:
   template:
     spec:
+      initContainers: [{$patch: replace}]
       containers:
         - {name: observer, image: ghcr.io/strat-relay/trading-platform-runtime@sha256:5af1f301560e86d8c287109a33d12b0ee05ec04e6184df5ca9804058f6ee5407}
       volumes: [{$patch: replace}, {name: manifest, configMap: {name: swing-position-20261202-r6-manifest}}, {name: tmp, emptyDir: {}}]
@@ -62,6 +65,7 @@ metadata: {name: swing-position-v1-orchestrator, namespace: trading}
 spec:
   template:
     spec:
+      initContainers: [{$patch: replace}]
       containers:
         - {name: orchestrator, image: ghcr.io/strat-relay/trading-platform-runtime@sha256:5af1f301560e86d8c287109a33d12b0ee05ec04e6184df5ca9804058f6ee5407}
       volumes: [{$patch: replace}, {name: manifest, configMap: {name: swing-position-20261202-r6-manifest}}, {name: tmp, emptyDir: {}}]
@@ -72,6 +76,7 @@ metadata: {name: trendline-break-retest-v1-observer, namespace: trading}
 spec:
   template:
     spec:
+      initContainers: [{$patch: replace}]
       containers:
         - {name: observer, image: ghcr.io/strat-relay/trading-platform-runtime@sha256:5af1f301560e86d8c287109a33d12b0ee05ec04e6184df5ca9804058f6ee5407}
       volumes: [{$patch: replace}, {name: manifest, configMap: {name: trendline-20261202-r5-manifest}}, {name: tmp, emptyDir: {}}]
@@ -82,6 +87,7 @@ metadata: {name: trendline-break-retest-v1-orchestrator, namespace: trading}
 spec:
   template:
     spec:
+      initContainers: [{$patch: replace}]
       containers:
         - {name: orchestrator, image: ghcr.io/strat-relay/trading-platform-runtime@sha256:5af1f301560e86d8c287109a33d12b0ee05ec04e6184df5ca9804058f6ee5407}
       volumes: [{$patch: replace}, {name: manifest, configMap: {name: trendline-20261202-r5-manifest}}, {name: tmp, emptyDir: {}}]
