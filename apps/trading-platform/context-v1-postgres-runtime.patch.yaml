@@ -29,11 +29,25 @@ spec:
                           raise RuntimeError('shared runtime migration 098 is missing')
               print({'schema_ready': '098', 'applied': applied})
           env:
-            - name: TRADING_POSTGRES_DSN
+            # Schema migrations may contain owner-only DDL.  Keep the
+            # application role on the runtime/import containers, but run this
+            # isolated init step with the existing database admin secret.
+            - name: PGHOST
+              value: trading-postgres.trading.svc.cluster.local
+            - name: PGPORT
+              value: "5432"
+            - name: PGDATABASE
+              value: trading_platform
+            - name: PGUSER
               valueFrom:
                 secretKeyRef:
-                  name: trading-runtime-endpoints
-                  key: TRADING_POSTGRES_DSN
+                  name: trading-postgres-auth
+                  key: POSTGRES_ADMIN_USER
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: trading-postgres-auth
+                  key: POSTGRES_ADMIN_PASSWORD
           securityContext:
             runAsUser: 101
             runAsGroup: 101
