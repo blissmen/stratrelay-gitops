@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: realtime
-          image: ghcr.io/strat-relay/trading-platform-realtime-api@sha256:11635d5a1ccbe97f5b5337c4591fa8a8e85765f01c3eec528097c0e09e701629
+          image: ghcr.io/strat-relay/trading-platform-realtime-api@sha256:e0ba04ef28a8861fa81ec40343426ad4b3feb60ebf4b25414bf8e21c0f9b94ba
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
