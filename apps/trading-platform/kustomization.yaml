@@ -91,6 +91,9 @@ patches:
   - path: mt5-intraday-20261031t181132-5ec8c13/collector-event-scope.patch.json
   - path: trendline-20261102t020642-47b08ed/collector-event-scope.patch.json
 
+  # Keep the XAU canary on the session-gap-corrected runtime after legacy pins.
+  - path: xau-canary-runtime.patch.yaml
+
   # Apply fresh KOJO V4 run/image bindings after legacy frozen-run patches.
   - path: kojo-v4-fresh-observers.patch.yaml
   - path: kojo-v4-forward-edge.patch.yaml
