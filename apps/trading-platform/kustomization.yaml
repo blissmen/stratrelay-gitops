@@ -73,6 +73,7 @@ resources:
 
 # Credential verified before enrollment; strategies remain in their existing modes.
 patches:
+  - path: xau-canary-runtime.patch.yaml
   - path: context-v1-postgres-runtime.patch.yaml
   - path: swing-position-20261031-r2/collector.patch.json
   - path: swing-position-20261031-r2/relay.patch.json
