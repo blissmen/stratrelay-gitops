@@ -1,6 +1,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - kojo-v4-forward-edge-config.yaml
   - kojo-v4-fresh-observers-config.yaml
   - trendline-20261102t020642-47b08ed
   - mt5-daily-20261031t181132-5ec8c13
@@ -92,6 +93,7 @@ patches:
 
   # Apply fresh KOJO V4 run/image bindings after legacy frozen-run patches.
   - path: kojo-v4-fresh-observers.patch.yaml
+  - path: kojo-v4-forward-edge.patch.yaml
 
   # library-orchestrator-unified is running; scale the individual orchestrators to 0.
   - path: library-orchestrator-unified/scale-down.patch.yaml
