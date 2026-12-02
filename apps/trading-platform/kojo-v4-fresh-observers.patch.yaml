@@ -4,9 +4,10 @@ metadata: {name: donchian-breakout-v2-observer, namespace: trading}
 spec:
   template:
     spec:
-      initContainers: []
+      initContainers: [{$patch: replace}]
       volumes:
-        - {$patch: replace, name: manifest, configMap: {name: donchian-v2-20261202-r5-manifest}}
+        - {$patch: replace}
+        - {name: manifest, configMap: {name: donchian-v2-20261202-r5-manifest}}
         - {name: tmp, emptyDir: {}}
       containers:
         - {name: observer, image: ghcr.io/strat-relay/trading-platform-runtime@sha256:5af1f301560e86d8c287109a33d12b0ee05ec04e6184df5ca9804058f6ee5407}
@@ -17,9 +18,10 @@ metadata: {name: ict-smc-forward-v1-observer, namespace: trading}
 spec:
   template:
     spec:
-      initContainers: []
+      initContainers: [{$patch: replace}]
       volumes:
-        - {$patch: replace, name: manifest, configMap: {name: ict-smc-20261202-r5-manifest}}
+        - {$patch: replace}
+        - {name: manifest, configMap: {name: ict-smc-20261202-r5-manifest}}
         - {name: tmp, emptyDir: {}}
       containers:
         - {name: observer, image: ghcr.io/strat-relay/trading-platform-runtime@sha256:5af1f301560e86d8c287109a33d12b0ee05ec04e6184df5ca9804058f6ee5407}
@@ -32,7 +34,7 @@ spec:
     spec:
       containers:
         - {name: observer, image: ghcr.io/strat-relay/trading-platform-runtime@sha256:5af1f301560e86d8c287109a33d12b0ee05ec04e6184df5ca9804058f6ee5407}
-      volumes: [{name: manifest, configMap: {name: mt5-daily-20261202-r6-manifest}}]
+      volumes: [{$patch: replace}, {name: manifest, configMap: {name: mt5-daily-20261202-r6-manifest}}, {name: tmp, emptyDir: {}}]
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -42,7 +44,7 @@ spec:
     spec:
       containers:
         - {name: orchestrator, image: ghcr.io/strat-relay/trading-platform-runtime@sha256:5af1f301560e86d8c287109a33d12b0ee05ec04e6184df5ca9804058f6ee5407}
-      volumes: [{name: manifest, configMap: {name: mt5-daily-20261202-r6-manifest}}]
+      volumes: [{$patch: replace}, {name: manifest, configMap: {name: mt5-daily-20261202-r6-manifest}}, {name: tmp, emptyDir: {}}]
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -52,7 +54,7 @@ spec:
     spec:
       containers:
         - {name: observer, image: ghcr.io/strat-relay/trading-platform-runtime@sha256:5af1f301560e86d8c287109a33d12b0ee05ec04e6184df5ca9804058f6ee5407}
-      volumes: [{name: manifest, configMap: {name: swing-position-20261202-r6-manifest}}]
+      volumes: [{$patch: replace}, {name: manifest, configMap: {name: swing-position-20261202-r6-manifest}}, {name: tmp, emptyDir: {}}]
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -62,7 +64,7 @@ spec:
     spec:
       containers:
         - {name: orchestrator, image: ghcr.io/strat-relay/trading-platform-runtime@sha256:5af1f301560e86d8c287109a33d12b0ee05ec04e6184df5ca9804058f6ee5407}
-      volumes: [{name: manifest, configMap: {name: swing-position-20261202-r6-manifest}}]
+      volumes: [{$patch: replace}, {name: manifest, configMap: {name: swing-position-20261202-r6-manifest}}, {name: tmp, emptyDir: {}}]
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -72,7 +74,7 @@ spec:
     spec:
       containers:
         - {name: observer, image: ghcr.io/strat-relay/trading-platform-runtime@sha256:5af1f301560e86d8c287109a33d12b0ee05ec04e6184df5ca9804058f6ee5407}
-      volumes: [{name: manifest, configMap: {name: trendline-20261202-r5-manifest}}]
+      volumes: [{$patch: replace}, {name: manifest, configMap: {name: trendline-20261202-r5-manifest}}, {name: tmp, emptyDir: {}}]
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -82,4 +84,4 @@ spec:
     spec:
       containers:
         - {name: orchestrator, image: ghcr.io/strat-relay/trading-platform-runtime@sha256:5af1f301560e86d8c287109a33d12b0ee05ec04e6184df5ca9804058f6ee5407}
-      volumes: [{name: manifest, configMap: {name: trendline-20261202-r5-manifest}}]
+      volumes: [{$patch: replace}, {name: manifest, configMap: {name: trendline-20261202-r5-manifest}}, {name: tmp, emptyDir: {}}]
