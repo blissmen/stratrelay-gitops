@@ -1,0 +1,15 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: strategy-library-canary-v1-observer, namespace: trading}
+spec:
+  template:
+    spec:
+      containers:
+        - name: observer
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:5af1f301560e86d8c287109a33d12b0ee05ec04e6184df5ca9804058f6ee5407
+      initContainers:
+        - name: verify-no-event-cutover
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:5af1f301560e86d8c287109a33d12b0ee05ec04e6184df5ca9804058f6ee5407
+      volumes:
+        - name: manifest
+          configMap: {name: library-canary-20261202-r6-manifest}
