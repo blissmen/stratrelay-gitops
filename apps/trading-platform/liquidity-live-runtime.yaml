@@ -53,11 +53,12 @@ spec:
           env:
             - name: LIQUIDITY_LIVE_RUNTIME_ENABLED
               value: "true"
-            # Controlled prospective research acceptance: evaluate and publish
-            # qualified canonical research signals while execution authority
-            # remains OFF and execution_eligible remains false in the registry.
+            # The signal orchestrator owns Liquidity evaluation and canonical
+            # research publication. This duplicate observer remains enabled
+            # for health/readiness only; execution authority stays OFF and
+            # execution_eligible remains false in the registry.
             - name: LIQUIDITY_LIVE_RUNTIME_MODE
-              value: "STANDALONE"
+              value: "MONITOR_ONLY"
             - name: LIQUIDITY_LIVE_ORCHESTRATOR_MODE
               value: "false"
             # Enforce DB-backed writer authority; broker writes remain disabled
