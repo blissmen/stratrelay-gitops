@@ -101,6 +101,7 @@ spec:
             - {name: CONTEXT_V1_RUNTIME_STREAM, value: 'context-v1:phase6'}
             - {name: CONTEXT_V1_RUNTIME_INSTANCE, value: phase6}
             - {name: SIGNAL_CONFIDENCE_CAPTURE, value: 'true'}
+            - {name: STRATEGY_EVIDENCE_CAPTURE, value: 'true'}
         - name: context-post-exit-observer
           env:
             - {name: CONTEXT_V1_STORAGE_MODE, value: POSTGRES}
