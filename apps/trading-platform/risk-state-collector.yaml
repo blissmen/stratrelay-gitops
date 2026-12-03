@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: collector
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:b548b7007fe8d55821ea4cb1b5d267c33777773cc8c47b59a3b1c7fdcaa4c516
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:d53a78164ad778fdca987d222dd7674e0af84fdb4ac9951bb8d8c4632a371ae7
           imagePullPolicy: IfNotPresent
           command: [python, -m, execution_v2.risk_state.collector_service]
           envFrom:
