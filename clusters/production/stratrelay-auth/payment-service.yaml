@@ -28,7 +28,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: payment-service
-          image: ghcr.io/strat-relay/payment-service@sha256:6ad87adcde84bcba28bedae63c3c8a4ae5f861192d1a7e7228214e03bd60a638
+          image: ghcr.io/strat-relay/payment-service@sha256:bfcd3d203e29fe802adbd29dcbdbbfee66de9aa42d213fabef788579f7554f17
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
