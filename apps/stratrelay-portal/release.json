@@ -1,12 +1,12 @@
 {
   "repository": "strat-relay/portal",
-  "commit": "3a8d4210220394725e7f68529b0482e57c588ecd",
+  "commit": "1cc0959fbb4394f4edd4dd18bed310247c4bd96e",
   "images": [
     {
       "name": "portal",
-      "tag": "sha-3a8d4210220394725e7f68529b0482e57c588ecd",
-      "digest": "sha256:2f3de28fc294a24261b242f272a6a910a9aa3bb3348e4dc2fe1adcf8e410ca9b",
-      "reference": "ghcr.io/strat-relay/portal@sha256:2f3de28fc294a24261b242f272a6a910a9aa3bb3348e4dc2fe1adcf8e410ca9b"
+      "tag": "sha-1cc0959fbb4394f4edd4dd18bed310247c4bd96e",
+      "digest": "sha256:54faf1cfe434ca056af6aca02f61c2bdc4e4dbf9f068ce92824bf7d5d623ebe8",
+      "reference": "ghcr.io/strat-relay/portal@sha256:54faf1cfe434ca056af6aca02f61c2bdc4e4dbf9f068ce92824bf7d5d623ebe8"
     }
   ]
 }
