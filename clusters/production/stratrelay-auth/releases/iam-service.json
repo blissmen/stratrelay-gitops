@@ -1,5 +1,5 @@
 {
   "repository": "strat-relay/iam-service",
-  "commit": "35e37910aa4988200806e44246873fcd73a1e380",
-  "image": "ghcr.io/strat-relay/iam-service@sha256:234a25c8dd250ccb734001f44188b28b27612f7bd4c484c5b7c3cb0949bea6d0"
+  "commit": "f03f73f0ddb50ea07166e30adbc790786506a0ea",
+  "image": "ghcr.io/strat-relay/iam-service@sha256:251f575285238b0610751429e837202912ad7f941a13cfe146c9e2b119c0ec51"
 }
