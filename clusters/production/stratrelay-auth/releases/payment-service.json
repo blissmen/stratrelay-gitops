@@ -1,5 +1,5 @@
 {
   "repository": "strat-relay/payment-service",
-  "commit": "f744838ebd0082138024cf6b355ee31aa6eb5ada",
-  "image": "ghcr.io/strat-relay/payment-service@sha256:6ad87adcde84bcba28bedae63c3c8a4ae5f861192d1a7e7228214e03bd60a638"
+  "commit": "2d7c6a284b559aff82efdef0e402988a17579684",
+  "image": "ghcr.io/strat-relay/payment-service@sha256:bfcd3d203e29fe802adbd29dcbdbbfee66de9aa42d213fabef788579f7554f17"
 }
