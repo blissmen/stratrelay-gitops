@@ -28,7 +28,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: iam-service
-          image: ghcr.io/strat-relay/iam-service@sha256:5b4037bb516d628416d94a0bbee108ecd4dd3643c84b01601877bf55994c82dc
+          image: ghcr.io/strat-relay/iam-service@sha256:743e8e85c31442937a05a53238f74554d98d53bd21335566ca7772e1e8c5a524
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
