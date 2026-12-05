@@ -54,10 +54,10 @@ spec:
           resources:
             requests:
               cpu: 50m
-              memory: 64Mi
+              memory: 96Mi
             limits:
               cpu: 150m
-              memory: 192Mi
+              memory: 256Mi
           readinessProbe:
             httpGet:
               path: /readyz
