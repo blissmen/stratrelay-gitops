@@ -63,8 +63,8 @@
       "binding": "e0197ace62b2bdae318ebacb051d43263b8b35445393805eb022438517194a51",
       "status": "ACTIVE_RESEARCH_ONLY",
       "images": [
-        "ghcr.io/strat-relay/trading-platform-runtime@sha256:73912de06c425011e6c6efc6ea6edbccb43133a7f0fd92995741e290f06a4c4c",
-        "ghcr.io/strat-relay/trading-platform-runtime@sha256:aea54bddca5fbab3c3a173948394311be018eff49f815433cb1edb213f3e78f2"
+        "ghcr.io/strat-relay/trading-platform-runtime@sha256:aea54bddca5fbab3c3a173948394311be018eff49f815433cb1edb213f3e78f2",
+        "ghcr.io/strat-relay/trading-platform-runtime@sha256:08028cd2d41fd7658ef6e9808506bb0a0a0e7662bd2032d1108d4bce72e86a00"
       ]
     },
     {
