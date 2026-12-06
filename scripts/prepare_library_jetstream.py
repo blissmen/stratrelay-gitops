@@ -9,12 +9,13 @@ import json
 from pathlib import Path
 import yaml
 from research.library_event_plan import plan
+from research.strategy_library_forward import ForwardObserver, RunConfig
 from research.strategy_library_registration import registration
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / 'apps/trading-platform'
 KEYS = ['donchian_breakout', 'ema_pullback', 'fvg_retracement']
-OLD_RUN = 'library-canary-20261016-v1'
+OLD_RUN = 'library-canary-20261202-r6'
 DATABASE = 'trading_platform'
 ROLES = ['relay', 'observer', 'orchestrator']
 SECURITY = {'allowPrivilegeEscalation': False, 'readOnlyRootFilesystem': True,
@@ -36,11 +37,15 @@ def resource(kind, name, **fields):
 
 def generate(run_id, activation_time):
     release = json.loads((APP/'release.json').read_text())
-    if release['commit'] != '2c333a98fa59c711dc167ab2834966ab879a7cfb':
-        raise ValueError('Review new release source before regenerating the frozen cutover')
+    if release['commit'] != '660c24f4753d5b61d1d28de99ff1956e061e4711':
+        raise ValueError('Review the promoted release source before regenerating the frozen cutover')
     image = next(x['reference'] for x in release['images'] if x['name']=='trading-platform-runtime')
     bundle = plan(run_id, activation_time, image, KEYS)
     bundle['readiness']['database']=DATABASE
+    config = RunConfig(**{key: bundle['manifest'][key]
+                          for key in RunConfig.__dataclass_fields__})
+    config_revision = run_id + '-manifest@sha256:' + ForwardObserver(config).state['manifest']['artifact']
+    image_digest = image.split('@', 1)[1]
     name = 'library-events-' + run_id
     if len(name) > 63:
         raise ValueError('run ID too long for Kubernetes resources')
@@ -76,6 +81,16 @@ def generate(run_id, activation_time):
                           'limits': {'cpu':'500m','memory':'768Mi'}},
             'volumeMounts': [{'name':'manifest','mountPath':'/config','readOnly':True},
                              {'name':'tmp','mountPath':'/tmp'}]}
+        if role == 'observer':
+            container['env'].extend([
+                {'name': 'RUNTIME_INSTANCE_ID',
+                 'valueFrom': {'fieldRef': {'fieldPath': 'metadata.uid'}}},
+                {'name': 'RUNTIME_IMAGE_DIGEST', 'value': image_digest},
+                {'name': 'RUNTIME_CONFIG_REVISION', 'value': config_revision},
+                {'name': 'PGOPTIONS',
+                 'value': '-c statement_timeout=10000 -c lock_timeout=2000 '
+                          '-c idle_in_transaction_session_timeout=15000'},
+            ])
         if role=='orchestrator':
             container['envFrom'].append({'secretRef': {'name':'trading-signal-cutoff'}})
         pod = {'automountServiceAccountToken': False,
@@ -91,7 +106,7 @@ def generate(run_id, activation_time):
             pod['initContainers']=[gate]
             container['readinessProbe']={'exec':{'command':['python','/config/health.py',role]},
                 'periodSeconds':30,'timeoutSeconds':15,'failureThreshold':3}
-            deployment=resource('Deployment',workload_name,spec={'replicas':1,
+            deployment=resource('Deployment',workload_name,spec={'replicas':0,
                 'strategy':{'type':'Recreate'},'selector':{'matchLabels':{'app.kubernetes.io/name':workload_name}},
                 'template':template})
             deployment['metadata']['labels']=labels
@@ -101,7 +116,7 @@ def generate(run_id, activation_time):
             if role=='activate':
                 pod['serviceAccountName']='library-event-cutover-reader'
                 pod['automountServiceAccountToken']=True
-            job=resource('Job',workload_name+'-'+run_id,spec={'backoffLimit':6,
+            job=resource('Job',workload_name+'-'+run_id,spec={'suspend': True,'backoffLimit':6,
                 'activeDeadlineSeconds':900,'template':template})
             job['metadata']['labels']=labels
             docs.append(job)

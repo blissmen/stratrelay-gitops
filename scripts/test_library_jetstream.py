@@ -50,6 +50,12 @@ class ManifestTests(unittest.TestCase):
             if obj['kind']=='Deployment':
                 self.assertEqual(pod['initContainers'][0]['command'],['python','/config/gate.py'])
                 self.assertIn('readinessProbe',pod['containers'][0])
+                if obj['metadata']['name']=='library-event-observer':
+                    env={v['name']:v for v in pod['containers'][0]['env']}
+                    self.assertEqual(env['RUNTIME_INSTANCE_ID']['valueFrom']['fieldRef']['fieldPath'],'metadata.uid')
+                    self.assertEqual(env['RUNTIME_IMAGE_DIGEST']['value'],'sha256:aea54bddca5fbab3c3a173948394311be018eff49f815433cb1edb213f3e78f2')
+                    self.assertTrue(env['RUNTIME_CONFIG_REVISION']['value'].startswith('library-canary-20261206-r1-manifest@sha256:'))
+                    self.assertIn('statement_timeout=10000',env['PGOPTIONS']['value'])
 
     def test_scripts_are_exact_and_compile(self):
         for name in ['activate.py','gate.py','health.py']:
@@ -60,7 +66,7 @@ class ManifestTests(unittest.TestCase):
     def test_original_run_recovers_only_without_committed_event_cutover(self):
         old=list(yaml.safe_load_all((APP/'strategy-library-canary.yaml').read_text()))
         self.assertEqual(json.loads(old[0]['data']['run.json'])['run_id'],'library-canary-20261016-v1')
-        self.assertEqual(old[1]['spec']['replicas'],1)
+        self.assertEqual(old[1]['spec']['replicas'],0)
         gate=old[1]['spec']['template']['spec']['initContainers'][0]
         code=gate['command'][-1]
         self.assertIn('BLOCKED_EVENT_RUN_EXISTS',code)
@@ -75,7 +81,8 @@ class ManifestTests(unittest.TestCase):
         self.assertNotIn('LIBRARY_EVENT_DSN',env)
         self.assertNotIn('library-event-collector',json.dumps(collector))
         for doc in self.docs[1:]:
-            if doc['kind']=='Deployment':self.assertEqual(doc['spec']['replicas'],0)
+            if doc['kind']=='Deployment':
+                self.assertEqual(doc['spec']['replicas'],0)
             elif doc['kind']=='Job':self.assertTrue(doc['spec']['suspend'])
 
     def test_no_credentials_in_resources(self):
