@@ -682,7 +682,7 @@ metadata:
     stratrelay.app/library-events: 'true'
     stratrelay.app/status: research
 spec:
-  suspend: true
+  suspend: false
   backoffLimit: 6
   activeDeadlineSeconds: 900
   template:
