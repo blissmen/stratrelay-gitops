@@ -35,7 +35,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: runtime
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:9f033df807ceeef9277c7e98d62d71a359d426818368e816f940f0dfe1bd3a5c
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:d33cf40c6141beceae2515982e5edec426ae38118a82554da7786c427935beab
           imagePullPolicy: IfNotPresent
           command: [python, -m, trade_management.runtime]
           envFrom:
@@ -138,7 +138,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: relay
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:9f033df807ceeef9277c7e98d62d71a359d426818368e816f940f0dfe1bd3a5c
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:d33cf40c6141beceae2515982e5edec426ae38118a82554da7786c427935beab
           imagePullPolicy: IfNotPresent
           command: [python, -m, scripts.signal_outbox_relay]
           envFrom:
