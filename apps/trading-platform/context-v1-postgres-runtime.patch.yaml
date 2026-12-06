@@ -13,7 +13,7 @@ spec:
     spec:
       initContainers:
         - name: context-v1-schema
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:7f0ee3e2cc99660cfbecc169c2e0f912cc7477d67f3fc2ce650bf626e2b74d0f
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:73912de06c425011e6c6efc6ea6edbccb43133a7f0fd92995741e290f06a4c4c
           imagePullPolicy: IfNotPresent
           command: [python, -c]
           args:
@@ -59,7 +59,7 @@ spec:
             requests: {cpu: 50m, memory: 64Mi}
             limits: {cpu: 300m, memory: 256Mi}
         - name: context-v1-import
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:7f0ee3e2cc99660cfbecc169c2e0f912cc7477d67f3fc2ce650bf626e2b74d0f
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:73912de06c425011e6c6efc6ea6edbccb43133a7f0fd92995741e290f06a4c4c
           imagePullPolicy: IfNotPresent
           command: [python, -m, context_structure_retrace.bootstrap_runtime]
           args: [--offline]
