@@ -250,7 +250,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: relay
-        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:1c26bf9f7b4cd975fc025749df398b30060d4e57dae6f936db3b674e5fec6e46
+        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:db662c04242f86768ffa9c31c7fab47c63860df3eefba2a20761396912ab9af5
         command:
         - python
         - -m
