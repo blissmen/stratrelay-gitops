@@ -6,13 +6,13 @@
     "namespace": "trading"
   },
   "spec": {
-    "replicas": 0,
+    "replicas": 1,
     "template": {
       "spec": {
         "initContainers": [
           {
             "name": "verify-activation",
-            "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:ead676331c4c70cd9ae6aba94947c1144ec30123ab4f42fbcb9508f49936d051",
+            "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:aea54bddca5fbab3c3a173948394311be018eff49f815433cb1edb213f3e78f2",
             "command": [
               "python",
               "-c",
@@ -23,7 +23,7 @@
         "containers": [
           {
             "name": "relay",
-            "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:ead676331c4c70cd9ae6aba94947c1144ec30123ab4f42fbcb9508f49936d051",
+            "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:aea54bddca5fbab3c3a173948394311be018eff49f815433cb1edb213f3e78f2",
             "readinessProbe": {
               "exec": {
                 "command": [
