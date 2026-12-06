@@ -82,7 +82,7 @@ class ManifestTests(unittest.TestCase):
         self.assertNotIn('library-event-collector',json.dumps(collector))
         for doc in self.docs[1:]:
             if doc['kind']=='Deployment':
-                self.assertEqual(doc['spec']['replicas'],1)
+                self.assertEqual(doc['spec']['replicas'],0)
             elif doc['kind']=='Job':self.assertTrue(doc['spec']['suspend'])
 
     def test_no_credentials_in_resources(self):

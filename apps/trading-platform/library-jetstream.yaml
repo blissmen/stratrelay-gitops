@@ -229,7 +229,7 @@ metadata:
     stratrelay.app/library-events: 'true'
     stratrelay.app/status: research
 spec:
-  replicas: 1
+  replicas: 0
   strategy:
     type: Recreate
   selector:
@@ -374,7 +374,7 @@ metadata:
     stratrelay.app/library-events: 'true'
     stratrelay.app/status: research
 spec:
-  replicas: 1
+  replicas: 0
   strategy:
     type: Recreate
   selector:
@@ -531,7 +531,7 @@ metadata:
     stratrelay.app/library-events: 'true'
     stratrelay.app/status: research
 spec:
-  replicas: 1
+  replicas: 0
   strategy:
     type: Recreate
   selector:

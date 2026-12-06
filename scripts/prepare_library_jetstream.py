@@ -106,7 +106,7 @@ def generate(run_id, activation_time):
             pod['initContainers']=[gate]
             container['readinessProbe']={'exec':{'command':['python','/config/health.py',role]},
                 'periodSeconds':30,'timeoutSeconds':15,'failureThreshold':3}
-            deployment=resource('Deployment',workload_name,spec={'replicas':1,
+            deployment=resource('Deployment',workload_name,spec={'replicas':0,
                 'strategy':{'type':'Recreate'},'selector':{'matchLabels':{'app.kubernetes.io/name':workload_name}},
                 'template':template})
             deployment['metadata']['labels']=labels
