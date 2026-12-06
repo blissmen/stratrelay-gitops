@@ -14,7 +14,7 @@ from research.strategy_library_registration import registration
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / 'apps/trading-platform'
 KEYS = ['donchian_breakout', 'ema_pullback', 'fvg_retracement']
-OLD_RUN = 'library-canary-20261016-v1'
+OLD_RUN = 'library-canary-20261202-r6'
 DATABASE = 'trading_platform'
 ROLES = ['relay', 'observer', 'orchestrator']
 SECURITY = {'allowPrivilegeEscalation': False, 'readOnlyRootFilesystem': True,
@@ -36,8 +36,8 @@ def resource(kind, name, **fields):
 
 def generate(run_id, activation_time):
     release = json.loads((APP/'release.json').read_text())
-    if release['commit'] != '2c333a98fa59c711dc167ab2834966ab879a7cfb':
-        raise ValueError('Review new release source before regenerating the frozen cutover')
+    if release['commit'] != '660c24f4753d5b61d1d28de99ff1956e061e4711':
+        raise ValueError('Review the promoted release source before regenerating the frozen cutover')
     image = next(x['reference'] for x in release['images'] if x['name']=='trading-platform-runtime')
     bundle = plan(run_id, activation_time, image, KEYS)
     bundle['readiness']['database']=DATABASE
@@ -101,7 +101,7 @@ def generate(run_id, activation_time):
             if role=='activate':
                 pod['serviceAccountName']='library-event-cutover-reader'
                 pod['automountServiceAccountToken']=True
-            job=resource('Job',workload_name+'-'+run_id,spec={'backoffLimit':6,
+            job=resource('Job',workload_name+'-'+run_id,spec={'suspend': True,'backoffLimit':6,
                 'activeDeadlineSeconds':900,'template':template})
             job['metadata']['labels']=labels
             docs.append(job)

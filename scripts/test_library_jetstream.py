@@ -60,7 +60,7 @@ class ManifestTests(unittest.TestCase):
     def test_original_run_recovers_only_without_committed_event_cutover(self):
         old=list(yaml.safe_load_all((APP/'strategy-library-canary.yaml').read_text()))
         self.assertEqual(json.loads(old[0]['data']['run.json'])['run_id'],'library-canary-20261016-v1')
-        self.assertEqual(old[1]['spec']['replicas'],1)
+        self.assertEqual(old[1]['spec']['replicas'],0)
         gate=old[1]['spec']['template']['spec']['initContainers'][0]
         code=gate['command'][-1]
         self.assertIn('BLOCKED_EVENT_RUN_EXISTS',code)
@@ -75,7 +75,8 @@ class ManifestTests(unittest.TestCase):
         self.assertNotIn('LIBRARY_EVENT_DSN',env)
         self.assertNotIn('library-event-collector',json.dumps(collector))
         for doc in self.docs[1:]:
-            if doc['kind']=='Deployment':self.assertEqual(doc['spec']['replicas'],0)
+            if doc['kind']=='Deployment':
+                self.assertEqual(doc['spec']['replicas'],1)
             elif doc['kind']=='Job':self.assertTrue(doc['spec']['suspend'])
 
     def test_no_credentials_in_resources(self):
