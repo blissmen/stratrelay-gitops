@@ -17,7 +17,7 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: observer
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:048fc397e1d4cd6f7833213ea55e3a4629130cc193cfbfbb6d216d14790bbadf
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:aea54bddca5fbab3c3a173948394311be018eff49f815433cb1edb213f3e78f2
           imagePullPolicy: IfNotPresent
           command: [python, -m, research.price_action_forward_runtime, run]
           envFrom:
@@ -66,7 +66,7 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: observer
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:048fc397e1d4cd6f7833213ea55e3a4629130cc193cfbfbb6d216d14790bbadf
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:aea54bddca5fbab3c3a173948394311be018eff49f815433cb1edb213f3e78f2
           imagePullPolicy: IfNotPresent
           command: [python, -m, research.price_action_forward_runtime, run]
           envFrom:
