@@ -66,19 +66,19 @@
         "ghcr.io/strat-relay/trading-platform-runtime@sha256:aea54bddca5fbab3c3a173948394311be018eff49f815433cb1edb213f3e78f2",
         "ghcr.io/strat-relay/trading-platform-runtime@sha256:9df175eea8451ec3cc04b26fd0f3db557c4cc077e3828e1107e52bf95e185792",
         "ghcr.io/strat-relay/trading-platform-runtime@sha256:db662c04242f86768ffa9c31c7fab47c63860df3eefba2a20761396912ab9af5",
-        "ghcr.io/strat-relay/trading-platform-runtime@sha256:992a66c379b001ee24d532970f7ef047db190660e8e39a259163941862b6278e"
+        "ghcr.io/strat-relay/trading-platform-runtime@sha256:07a2f41b81ee13ac70079cdc34d55f672fcec237dcd1c249cbe9b3fa4df354c7"
       ],
       "image_maintenance": {
         "previous_observer_image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:9df175eea8451ec3cc04b26fd0f3db557c4cc077e3828e1107e52bf95e185792",
-        "candidate_observer_image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:992a66c379b001ee24d532970f7ef047db190660e8e39a259163941862b6278e",
-        "candidate_artifact": "d5dbbbee76ed7512ba4acd578201f81def52a052dc01f13f40e077bf1b19d95f",
+        "candidate_observer_image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:07a2f41b81ee13ac70079cdc34d55f672fcec237dcd1c249cbe9b3fa4df354c7",
+        "candidate_artifact": "c58cdee8cf39cb30d6ba76f214e274131512425e016bf39577768eb225e88b65",
         "compatibility_evidence_digest": "d67039e595449c564045b4f1df3a9690d93b04624aa9acc54c20a19b6f1fd293",
         "original_binding": "e0197ace62b2bdae318ebacb051d43263b8b35445393805eb022438517194a51",
-        "compatibility_grant": "compat-grant-136b-1796594420; active reviewed grant for library-canary-20261206-r1",
-        "platform_prs": [480, 484],
+        "compatibility_grant": "compatibility_id=4; active reviewed grant for library-canary-20261206-r1",
+        "platform_prs": [480, 484, 486],
         "production_preflight": "passed as library_event_observer; non-consuming",
         "checkpoint_reset": false,
-        "note": "Relay image maintenance is recorded separately from observer compatibility; relay, orchestrator, init and durable consumer were not changed by the observer promotion."
+        "note": "PR #486 recovery continuation and bounded batch correction; original binding and checkpoints were not reset or replaced. Relay, orchestrator, init and durable consumer were not changed by the observer promotion."
       }
     },
     {
