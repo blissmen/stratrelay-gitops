@@ -50,6 +50,12 @@ class ManifestTests(unittest.TestCase):
             if obj['kind']=='Deployment':
                 self.assertEqual(pod['initContainers'][0]['command'],['python','/config/gate.py'])
                 self.assertIn('readinessProbe',pod['containers'][0])
+                if obj['metadata']['name']=='library-event-observer':
+                    env={v['name']:v for v in pod['containers'][0]['env']}
+                    self.assertEqual(env['RUNTIME_INSTANCE_ID']['valueFrom']['fieldRef']['fieldPath'],'metadata.uid')
+                    self.assertEqual(env['RUNTIME_IMAGE_DIGEST']['value'],'sha256:aea54bddca5fbab3c3a173948394311be018eff49f815433cb1edb213f3e78f2')
+                    self.assertTrue(env['RUNTIME_CONFIG_REVISION']['value'].startswith('library-canary-20261206-r1-manifest@sha256:'))
+                    self.assertIn('statement_timeout=10000',env['PGOPTIONS']['value'])
 
     def test_scripts_are_exact_and_compile(self):
         for name in ['activate.py','gate.py','health.py']:

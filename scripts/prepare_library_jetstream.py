@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import yaml
 from research.library_event_plan import plan
+from research.strategy_library_forward import ForwardObserver, RunConfig
 from research.strategy_library_registration import registration
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,6 +42,10 @@ def generate(run_id, activation_time):
     image = next(x['reference'] for x in release['images'] if x['name']=='trading-platform-runtime')
     bundle = plan(run_id, activation_time, image, KEYS)
     bundle['readiness']['database']=DATABASE
+    config = RunConfig(**{key: bundle['manifest'][key]
+                          for key in RunConfig.__dataclass_fields__})
+    config_revision = run_id + '-manifest@sha256:' + ForwardObserver(config).state['manifest']['artifact']
+    image_digest = image.split('@', 1)[1]
     name = 'library-events-' + run_id
     if len(name) > 63:
         raise ValueError('run ID too long for Kubernetes resources')
@@ -76,6 +81,16 @@ def generate(run_id, activation_time):
                           'limits': {'cpu':'500m','memory':'768Mi'}},
             'volumeMounts': [{'name':'manifest','mountPath':'/config','readOnly':True},
                              {'name':'tmp','mountPath':'/tmp'}]}
+        if role == 'observer':
+            container['env'].extend([
+                {'name': 'RUNTIME_INSTANCE_ID',
+                 'valueFrom': {'fieldRef': {'fieldPath': 'metadata.uid'}}},
+                {'name': 'RUNTIME_IMAGE_DIGEST', 'value': image_digest},
+                {'name': 'RUNTIME_CONFIG_REVISION', 'value': config_revision},
+                {'name': 'PGOPTIONS',
+                 'value': '-c statement_timeout=10000 -c lock_timeout=2000 '
+                          '-c idle_in_transaction_session_timeout=15000'},
+            ])
         if role=='orchestrator':
             container['envFrom'].append({'secretRef': {'name':'trading-signal-cutoff'}})
         pod = {'automountServiceAccountToken': False,

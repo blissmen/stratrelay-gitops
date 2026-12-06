@@ -415,6 +415,16 @@ spec:
           value: DISABLED
         - name: PGCONNECT_TIMEOUT
           value: '10'
+        - name: RUNTIME_INSTANCE_ID
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.uid
+        - name: RUNTIME_IMAGE_DIGEST
+          value: sha256:aea54bddca5fbab3c3a173948394311be018eff49f815433cb1edb213f3e78f2
+        - name: RUNTIME_CONFIG_REVISION
+          value: library-canary-20261206-r1-manifest@sha256:253eb617d89f24d89d7629f8889ada92b87a72ca9420f1bc48478d1d5b1abc9b
+        - name: PGOPTIONS
+          value: -c statement_timeout=10000 -c lock_timeout=2000 -c idle_in_transaction_session_timeout=15000
         - name: PYTHONDONTWRITEBYTECODE
           value: '1'
         - name: PYTHONUNBUFFERED
