@@ -86,6 +86,14 @@ spec:
               valueFrom: {secretKeyRef: {name: trading-redis-auth, key: password}}
             - {name: MARKET_DATA_REDIS_URL, value: "redis://:$(REDIS_PASSWORD)@trading-redis.trading.svc:6379/0"}
             - {name: PGCONNECT_TIMEOUT, value: "10"}
+            # Phase 1B.3: runtime identity is the pod UID; the application
+            # registers its generation and attestation against PostgreSQL.
+            # No per-instance Secret is maintained in GitOps.
+            - name: RUNTIME_INSTANCE_ID
+              valueFrom: {fieldRef: {fieldPath: metadata.uid}}
+            - {name: RUNTIME_IMAGE_DIGEST, value: "sha256:beaf80a9a1d01fc17633bf55588c37b120ade5dd79e64dbfc8d4b83f81feb5bd"}
+            - {name: RUNTIME_CONFIG_REVISION, value: "strategy-library-canary-v1-manifest"}
+            - {name: PGOPTIONS, value: "-c statement_timeout=10000 -c lock_timeout=2000 -c idle_in_transaction_session_timeout=15000"}
             - {name: EXECUTION_AUTHORITY_MODE, value: DISABLED}
             - {name: SIGNAL_AUTHORITY_MODE, value: RESEARCH_ONLY}
           resources:
