@@ -700,7 +700,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: provision-streams
-        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:73912de06c425011e6c6efc6ea6edbccb43133a7f0fd92995741e290f06a4c4c
+        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:aea54bddca5fbab3c3a173948394311be018eff49f815433cb1edb213f3e78f2
         command:
         - python
         - -m
@@ -785,7 +785,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: activate
-        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:73912de06c425011e6c6efc6ea6edbccb43133a7f0fd92995741e290f06a4c4c
+        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:aea54bddca5fbab3c3a173948394311be018eff49f815433cb1edb213f3e78f2
         command:
         - python
         - /config/activate.py
