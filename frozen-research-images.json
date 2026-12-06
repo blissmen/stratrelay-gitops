@@ -45,7 +45,7 @@
       "binding": "6a524ff107c6769304333c2f1a5af47a3ba548ab9127703f947a70ea593bdfac",
       "artifact": "a4a229b5439af01f5772095615c3b4d0618bdc2ecf96880ff37896f7bd15339a",
       "images": [
-        "ghcr.io/strat-relay/trading-platform-runtime@sha256:beaf80a9a1d01fc17633bf55588c37b120ade5dd79e64dbfc8d4b83f81feb5bd"
+        "ghcr.io/strat-relay/trading-platform-runtime@sha256:048fc397e1d4cd6f7833213ea55e3a4629130cc193cfbfbb6d216d14790bbadf"
       ]
     },
     {

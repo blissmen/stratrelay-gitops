@@ -92,7 +92,7 @@ spec:
             - name: RUNTIME_INSTANCE_ID
               valueFrom: {fieldRef: {fieldPath: metadata.uid}}
             - {name: RUNTIME_IMAGE_DIGEST, value: "sha256:048fc397e1d4cd6f7833213ea55e3a4629130cc193cfbfbb6d216d14790bbadf"}
-            - {name: RUNTIME_CONFIG_REVISION, value: "strategy-library-canary-v1-manifest@sha256:10e8ae66ad94e87c4bae6db79c5f05f2dfe95c7896456ed4d1fc6384ed40de1f"}
+            - {name: RUNTIME_CONFIG_REVISION, value: "library-canary-20261202-r6-manifest@sha256:b110d7783c93517e4a212e1c21c012130ebef6ba2d5faa27097aa87fdd108511"}
             - {name: PGOPTIONS, value: "-c statement_timeout=10000 -c lock_timeout=2000 -c idle_in_transaction_session_timeout=15000"}
             - {name: EXECUTION_AUTHORITY_MODE, value: DISABLED}
             - {name: SIGNAL_AUTHORITY_MODE, value: RESEARCH_ONLY}

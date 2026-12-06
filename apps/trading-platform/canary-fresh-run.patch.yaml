@@ -6,7 +6,7 @@ spec:
     spec:
       containers:
         - name: observer
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:5af1f301560e86d8c287109a33d12b0ee05ec04e6184df5ca9804058f6ee5407
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:048fc397e1d4cd6f7833213ea55e3a4629130cc193cfbfbb6d216d14790bbadf
       initContainers: [{$patch: replace}]
       volumes:
         - name: manifest
