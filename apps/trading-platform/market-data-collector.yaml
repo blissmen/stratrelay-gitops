@@ -40,7 +40,7 @@ spec:
         - name: collector
           # platform-tools #277, source d52770262ae56fc106d9d8fdbe284f7759831146.
           # Independent hot-quote lifecycles; event production remains OFF.
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:4b91a9155666992af616bcc12f79f206b0977d41950baa6b6264a421ca7c758b
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:08028cd2d41fd7658ef6e9808506bb0a0a0e7662bd2032d1108d4bce72e86a00
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "market_data_cache.service"]
           envFrom:
