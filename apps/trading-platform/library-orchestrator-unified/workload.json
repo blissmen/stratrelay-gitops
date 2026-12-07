@@ -43,7 +43,7 @@
             "initContainers": [
               {
                 "name": "verify-research-registrations",
-                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:12485d51200ad3e719e8b6cb5c70c520d71ec4f871ae8098d307a57d3418199d",
+                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:d597ef5a998ab79a3d944e414d338ff2958bf08109cc45fb1adee26eeeaad860",
                 "command": [
                   "python",
                   "-c",
@@ -153,7 +153,7 @@
             "containers": [
               {
                 "name": "orchestrator",
-                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:12485d51200ad3e719e8b6cb5c70c520d71ec4f871ae8098d307a57d3418199d",
+                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:d597ef5a998ab79a3d944e414d338ff2958bf08109cc45fb1adee26eeeaad860",
                 "command": [
                   "python",
                   "-m",
