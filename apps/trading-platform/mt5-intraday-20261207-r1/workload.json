@@ -1,0 +1,825 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "immutable": true,
+      "metadata": {
+        "name": "mt5-intraday-20261207-r1-manifest",
+        "namespace": "trading"
+      },
+      "data": {
+        "run.json": "{\n  \"schema\": \"library-forward-observation.v1\",\n  \"execution_eligible\": false,\n  \"run_id\": \"mt5-intraday-20261207-r1\",\n  \"activation_time\": 1796616403,\n  \"keys\": [\n    \"ema_20_50@V2\",\n    \"ema_pullback@V2\",\n    \"rsi_reversion@V2\",\n    \"bollinger_reversion@V2\",\n    \"donchian_breakout@V3\"\n  ],\n  \"symbols\": {\n    \"BTCUSD\": \"BTCUSDm\",\n    \"XAUUSD\": \"XAUUSDm\",\n    \"USDJPY\": \"USDJPYm\"\n  },\n  \"history\": 320,\n  \"max_age_seconds\": 330,\n  \"prospective_max_delay\": 120,\n  \"max_retained_bars\": 10000,\n  \"entry_mode\": \"CONTEMPORANEOUS_CANDLE_OPEN\",\n  \"entry_quote_max_age_seconds\": 5,\n  \"transport\": \"JETSTREAM\"\n}"
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "mt5-counterpart-intraday-observer",
+        "namespace": "trading",
+        "labels": {
+          "app.kubernetes.io/name": "mt5-counterpart-intraday-observer",
+          "app.kubernetes.io/component": "research-observer",
+          "stratrelay.app/status": "research"
+        }
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "mt5-counterpart-intraday-observer"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "mt5-counterpart-intraday-observer",
+              "app.kubernetes.io/component": "research-observer",
+              "stratrelay.app/status": "research"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "imagePullSecrets": [
+              {
+                "name": "ghcr-pull"
+              }
+            ],
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 65532,
+              "runAsGroup": 65532,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "observer",
+                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:3e756af231f0140e0dfdb4ce5ba17eb9d3dd50d2431ff18fe4ea2c36143fec21",
+                "command": [
+                  "python",
+                  "-m",
+                  "research.library_event_service",
+                  "observer",
+                  "--manifest",
+                  "/config/run.json"
+                ],
+                "envFrom": [
+                  {
+                    "secretRef": {
+                      "name": "library-event-observer"
+                    }
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "REDIS_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "trading-redis-auth",
+                        "key": "password"
+                      }
+                    }
+                  },
+                  {
+                    "name": "MARKET_DATA_REDIS_URL",
+                    "value": "redis://:$(REDIS_PASSWORD)@trading-redis.trading.svc:6379/0"
+                  },
+                  {
+                    "name": "PGCONNECT_TIMEOUT",
+                    "value": "10"
+                  },
+                  {
+                    "name": "EXECUTION_AUTHORITY_MODE",
+                    "value": "DISABLED"
+                  },
+                  {
+                    "name": "SIGNAL_AUTHORITY_MODE",
+                    "value": "RESEARCH_ONLY"
+                  },
+                  {
+                    "name": "LIBRARY_EVENT_TRANSPORT",
+                    "value": "JETSTREAM"
+                  },
+                  {
+                    "name": "LIBRARY_EVENT_DATABASE",
+                    "value": "trading_platform"
+                  },
+                  {
+                    "name": "SIGNAL_DB_PRIMARY_ENABLED",
+                    "value": "false"
+                  },
+                  {
+                    "name": "SIGNAL_JETSTREAM_PRIMARY_ENABLED",
+                    "value": "false"
+                  },
+                  {
+                    "name": "PYTHONDONTWRITEBYTECODE",
+                    "value": "1"
+                  },
+                  {
+                    "name": "PYTHONPATH",
+                    "value": "/app"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "256Mi"
+                  },
+                  "limits": {
+                    "cpu": "1000m",
+                    "memory": "768Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "readOnlyRootFilesystem": true,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "manifest",
+                    "mountPath": "/config",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "tmp",
+                    "mountPath": "/tmp"
+                  }
+                ],
+                "readinessProbe": {
+                  "exec": {
+                    "command": [
+                      "python",
+                      "-m",
+                      "research.mt5_counterpart_forward",
+                      "health",
+                      "--manifest",
+                      "/config/run.json",
+                      "--role",
+                      "observer"
+                    ]
+                  },
+                  "periodSeconds": 30,
+                  "timeoutSeconds": 15,
+                  "failureThreshold": 3
+                }
+              }
+            ],
+            "volumes": [
+              {
+                "name": "manifest",
+                "configMap": {
+                  "name": "mt5-intraday-20261207-r1-manifest"
+                }
+              },
+              {
+                "name": "tmp",
+                "emptyDir": {}
+              }
+            ],
+            "initContainers": [
+              {
+                "name": "verify-research-registration",
+                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:3e756af231f0140e0dfdb4ce5ba17eb9d3dd50d2431ff18fe4ea2c36143fec21",
+                "command": [
+                  "python",
+                  "-m",
+                  "research.mt5_counterpart_forward",
+                  "verify",
+                  "--manifest",
+                  "/config/run.json"
+                ],
+                "envFrom": [
+                  {
+                    "secretRef": {
+                      "name": "library-event-observer"
+                    }
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "REDIS_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "trading-redis-auth",
+                        "key": "password"
+                      }
+                    }
+                  },
+                  {
+                    "name": "MARKET_DATA_REDIS_URL",
+                    "value": "redis://:$(REDIS_PASSWORD)@trading-redis.trading.svc:6379/0"
+                  },
+                  {
+                    "name": "PGCONNECT_TIMEOUT",
+                    "value": "10"
+                  },
+                  {
+                    "name": "EXECUTION_AUTHORITY_MODE",
+                    "value": "DISABLED"
+                  },
+                  {
+                    "name": "SIGNAL_AUTHORITY_MODE",
+                    "value": "RESEARCH_ONLY"
+                  },
+                  {
+                    "name": "LIBRARY_EVENT_TRANSPORT",
+                    "value": "JETSTREAM"
+                  },
+                  {
+                    "name": "LIBRARY_EVENT_DATABASE",
+                    "value": "trading_platform"
+                  },
+                  {
+                    "name": "SIGNAL_DB_PRIMARY_ENABLED",
+                    "value": "false"
+                  },
+                  {
+                    "name": "SIGNAL_JETSTREAM_PRIMARY_ENABLED",
+                    "value": "false"
+                  },
+                  {
+                    "name": "PYTHONDONTWRITEBYTECODE",
+                    "value": "1"
+                  },
+                  {
+                    "name": "PYTHONPATH",
+                    "value": "/app"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "25m",
+                    "memory": "256Mi"
+                  },
+                  "limits": {
+                    "cpu": "1000m",
+                    "memory": "768Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "readOnlyRootFilesystem": true,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "manifest",
+                    "mountPath": "/config",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "tmp",
+                    "mountPath": "/tmp"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "mt5-counterpart-intraday-orchestrator",
+        "namespace": "trading",
+        "labels": {
+          "app.kubernetes.io/name": "mt5-counterpart-intraday-orchestrator",
+          "app.kubernetes.io/component": "research-observer",
+          "stratrelay.app/status": "research"
+        }
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "mt5-counterpart-intraday-orchestrator"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "mt5-counterpart-intraday-orchestrator",
+              "app.kubernetes.io/component": "research-observer",
+              "stratrelay.app/status": "research"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "imagePullSecrets": [
+              {
+                "name": "ghcr-pull"
+              }
+            ],
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 65532,
+              "runAsGroup": 65532,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "orchestrator",
+                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:3e756af231f0140e0dfdb4ce5ba17eb9d3dd50d2431ff18fe4ea2c36143fec21",
+                "command": [
+                  "python",
+                  "-m",
+                  "research.library_event_service",
+                  "orchestrator",
+                  "--manifest",
+                  "/config/run.json"
+                ],
+                "envFrom": [
+                  {
+                    "secretRef": {
+                      "name": "library-event-orchestrator"
+                    }
+                  },
+                  {
+                    "secretRef": {
+                      "name": "trading-signal-cutoff"
+                    }
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "REDIS_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "trading-redis-auth",
+                        "key": "password"
+                      }
+                    }
+                  },
+                  {
+                    "name": "MARKET_DATA_REDIS_URL",
+                    "value": "redis://:$(REDIS_PASSWORD)@trading-redis.trading.svc:6379/0"
+                  },
+                  {
+                    "name": "PGCONNECT_TIMEOUT",
+                    "value": "10"
+                  },
+                  {
+                    "name": "EXECUTION_AUTHORITY_MODE",
+                    "value": "DISABLED"
+                  },
+                  {
+                    "name": "SIGNAL_AUTHORITY_MODE",
+                    "value": "DB_PRIMARY"
+                  },
+                  {
+                    "name": "LIBRARY_EVENT_TRANSPORT",
+                    "value": "JETSTREAM"
+                  },
+                  {
+                    "name": "LIBRARY_EVENT_DATABASE",
+                    "value": "trading_platform"
+                  },
+                  {
+                    "name": "SIGNAL_DB_PRIMARY_ENABLED",
+                    "value": "true"
+                  },
+                  {
+                    "name": "SIGNAL_JETSTREAM_PRIMARY_ENABLED",
+                    "value": "true"
+                  },
+                  {
+                    "name": "PYTHONDONTWRITEBYTECODE",
+                    "value": "1"
+                  },
+                  {
+                    "name": "PYTHONPATH",
+                    "value": "/app"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "25m",
+                    "memory": "256Mi"
+                  },
+                  "limits": {
+                    "cpu": "1000m",
+                    "memory": "768Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "readOnlyRootFilesystem": true,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "manifest",
+                    "mountPath": "/config",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "tmp",
+                    "mountPath": "/tmp"
+                  }
+                ],
+                "readinessProbe": {
+                  "exec": {
+                    "command": [
+                      "python",
+                      "-m",
+                      "research.mt5_counterpart_forward",
+                      "health",
+                      "--manifest",
+                      "/config/run.json",
+                      "--role",
+                      "orchestrator"
+                    ]
+                  },
+                  "periodSeconds": 30,
+                  "timeoutSeconds": 15,
+                  "failureThreshold": 3
+                }
+              }
+            ],
+            "volumes": [
+              {
+                "name": "manifest",
+                "configMap": {
+                  "name": "mt5-intraday-20261207-r1-manifest"
+                }
+              },
+              {
+                "name": "tmp",
+                "emptyDir": {}
+              }
+            ],
+            "initContainers": [
+              {
+                "name": "verify-research-registration",
+                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:3e756af231f0140e0dfdb4ce5ba17eb9d3dd50d2431ff18fe4ea2c36143fec21",
+                "command": [
+                  "python",
+                  "-m",
+                  "research.mt5_counterpart_forward",
+                  "verify",
+                  "--manifest",
+                  "/config/run.json"
+                ],
+                "envFrom": [
+                  {
+                    "secretRef": {
+                      "name": "library-event-orchestrator"
+                    }
+                  },
+                  {
+                    "secretRef": {
+                      "name": "trading-signal-cutoff"
+                    }
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "REDIS_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "trading-redis-auth",
+                        "key": "password"
+                      }
+                    }
+                  },
+                  {
+                    "name": "MARKET_DATA_REDIS_URL",
+                    "value": "redis://:$(REDIS_PASSWORD)@trading-redis.trading.svc:6379/0"
+                  },
+                  {
+                    "name": "PGCONNECT_TIMEOUT",
+                    "value": "10"
+                  },
+                  {
+                    "name": "EXECUTION_AUTHORITY_MODE",
+                    "value": "DISABLED"
+                  },
+                  {
+                    "name": "SIGNAL_AUTHORITY_MODE",
+                    "value": "DB_PRIMARY"
+                  },
+                  {
+                    "name": "LIBRARY_EVENT_TRANSPORT",
+                    "value": "JETSTREAM"
+                  },
+                  {
+                    "name": "LIBRARY_EVENT_DATABASE",
+                    "value": "trading_platform"
+                  },
+                  {
+                    "name": "SIGNAL_DB_PRIMARY_ENABLED",
+                    "value": "true"
+                  },
+                  {
+                    "name": "SIGNAL_JETSTREAM_PRIMARY_ENABLED",
+                    "value": "true"
+                  },
+                  {
+                    "name": "PYTHONDONTWRITEBYTECODE",
+                    "value": "1"
+                  },
+                  {
+                    "name": "PYTHONPATH",
+                    "value": "/app"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "25m",
+                    "memory": "256Mi"
+                  },
+                  "limits": {
+                    "cpu": "1000m",
+                    "memory": "768Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "readOnlyRootFilesystem": true,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "manifest",
+                    "mountPath": "/config",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "tmp",
+                    "mountPath": "/tmp"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "mt5-counterpart-intraday-egress",
+        "namespace": "trading"
+      },
+      "spec": {
+        "podSelector": {
+          "matchExpressions": [
+            {
+              "key": "app.kubernetes.io/name",
+              "operator": "In",
+              "values": [
+                "mt5-counterpart-intraday-observer",
+                "mt5-counterpart-intraday-orchestrator"
+              ]
+            }
+          ]
+        },
+        "policyTypes": [
+          "Ingress",
+          "Egress"
+        ],
+        "ingress": [],
+        "egress": [
+          {
+            "to": [
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "trading-postgres"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "port": 5432,
+                "protocol": "TCP"
+              }
+            ]
+          },
+          {
+            "to": [
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "trading-redis"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "port": 6379,
+                "protocol": "TCP"
+              }
+            ]
+          },
+          {
+            "to": [
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "trading-nats"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "port": 4222,
+                "protocol": "TCP"
+              }
+            ]
+          },
+          {
+            "to": [
+              {
+                "namespaceSelector": {
+                  "matchLabels": {
+                    "kubernetes.io/metadata.name": "kube-system"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "port": 53,
+                "protocol": "UDP"
+              },
+              {
+                "port": 53,
+                "protocol": "TCP"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "mt5-counterpart-intraday-trading-postgres-ingress",
+        "namespace": "trading"
+      },
+      "spec": {
+        "podSelector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "trading-postgres"
+          }
+        },
+        "policyTypes": [
+          "Ingress"
+        ],
+        "ingress": [
+          {
+            "from": [
+              {
+                "podSelector": {
+                  "matchExpressions": [
+                    {
+                      "key": "app.kubernetes.io/name",
+                      "operator": "In",
+                      "values": [
+                        "mt5-counterpart-intraday-observer",
+                        "mt5-counterpart-intraday-orchestrator"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "ports": [
+              {
+                "port": 5432,
+                "protocol": "TCP"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "mt5-counterpart-intraday-trading-redis-ingress",
+        "namespace": "trading"
+      },
+      "spec": {
+        "podSelector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "trading-redis"
+          }
+        },
+        "policyTypes": [
+          "Ingress"
+        ],
+        "ingress": [
+          {
+            "from": [
+              {
+                "podSelector": {
+                  "matchExpressions": [
+                    {
+                      "key": "app.kubernetes.io/name",
+                      "operator": "In",
+                      "values": [
+                        "mt5-counterpart-intraday-observer",
+                        "mt5-counterpart-intraday-orchestrator"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "ports": [
+              {
+                "port": 6379,
+                "protocol": "TCP"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "mt5-counterpart-intraday-trading-nats-ingress",
+        "namespace": "trading"
+      },
+      "spec": {
+        "podSelector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "trading-nats"
+          }
+        },
+        "policyTypes": [
+          "Ingress"
+        ],
+        "ingress": [
+          {
+            "from": [
+              {
+                "podSelector": {
+                  "matchExpressions": [
+                    {
+                      "key": "app.kubernetes.io/name",
+                      "operator": "In",
+                      "values": [
+                        "mt5-counterpart-intraday-observer",
+                        "mt5-counterpart-intraday-orchestrator"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "ports": [
+              {
+                "port": 4222,
+                "protocol": "TCP"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

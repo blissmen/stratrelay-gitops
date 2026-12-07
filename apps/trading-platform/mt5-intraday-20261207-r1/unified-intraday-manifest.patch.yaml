@@ -1,0 +1,12 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: library-orchestrator-unified
+  namespace: trading
+spec:
+  template:
+    spec:
+      volumes:
+        - name: intraday-manifest
+          configMap:
+            name: mt5-intraday-20261207-r1-manifest
