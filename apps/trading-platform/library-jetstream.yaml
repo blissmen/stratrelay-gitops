@@ -533,7 +533,12 @@ metadata:
     stratrelay.app/library-events: 'true'
     stratrelay.app/status: research
 spec:
-  replicas: 1
+  # Canary V1 instances carry publication_mode=ORCHESTRATOR_RESEARCH_ONLY and are
+  # not default_instance_id owners; dispatch_research() -> lock_library_publication()
+  # rejects every ENTRY event with identity mismatch. Scale to 0 to stop the retry
+  # loop. MARKET observer (library-event-observer) is on a separate stream and runs
+  # unaffected.
+  replicas: 0
   strategy:
     type: Recreate
   selector:
