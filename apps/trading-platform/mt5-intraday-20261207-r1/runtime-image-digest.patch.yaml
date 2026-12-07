@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mt5-counterpart-intraday-observer
+  namespace: trading
+spec:
+  template:
+    spec:
+      containers:
+        - name: observer
+          env:
+            - name: RUNTIME_INSTANCE_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.uid
+            - name: RUNTIME_IMAGE_DIGEST
+              value: sha256:3e756af231f0140e0dfdb4ce5ba17eb9d3dd50d2431ff18fe4ea2c36143fec21
+            - name: RUNTIME_CONFIG_REVISION
+              value: mt5-intraday-20261207-r1-manifest@sha256:613a85232d89cb5b5daf84eddfeeb08aed67616a139849bcae3a0aa95a953d35
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mt5-counterpart-intraday-orchestrator
+  namespace: trading
+spec:
+  template:
+    spec:
+      containers:
+        - name: orchestrator
+          env:
+            - name: RUNTIME_IMAGE_DIGEST
+              value: sha256:3e756af231f0140e0dfdb4ce5ba17eb9d3dd50d2431ff18fe4ea2c36143fec21
