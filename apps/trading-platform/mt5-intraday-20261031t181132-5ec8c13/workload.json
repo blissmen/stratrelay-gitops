@@ -129,6 +129,10 @@
                   {
                     "name": "PYTHONPATH",
                     "value": "/app"
+                  },
+                  {
+                    "name": "RUNTIME_IMAGE_DIGEST",
+                    "value": "sha256:43acfe3b64c5e407f5fda9992e6a6f92509c51a9560ae6775b5f21ef87ea2548"
                   }
                 ],
                 "resources": {
