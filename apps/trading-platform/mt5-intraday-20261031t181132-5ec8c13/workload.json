@@ -64,7 +64,7 @@
             "containers": [
               {
                 "name": "observer",
-                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:829d137cc6aa032fdb73c9c6e1cb2bd934f6f17c7d8fbbb65f35d9fc2f20b862",
+                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:b32f8266e0c68204cdd827c776d03e721941ff64898caf751b5e2e24c860b5bb",
                 "command": [
                   "python",
                   "-m",
