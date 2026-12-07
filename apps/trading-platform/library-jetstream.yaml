@@ -437,6 +437,8 @@ spec:
           value: 'true'
         - name: SIGNAL_JETSTREAM_PRIMARY_ENABLED
           value: 'true'
+        - name: LIBRARY_EVENT_RECOVERY_BATCH_SIZE
+          value: '250'
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
