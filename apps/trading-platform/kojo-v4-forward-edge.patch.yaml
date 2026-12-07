@@ -46,7 +46,7 @@ spec:
     spec:
       initContainers: [{$patch: replace}]
       volumes: [{$patch: replace}, {name: manifest, configMap: {name: swing-position-20261202-r7-manifest}}, {name: tmp, emptyDir: {}}]
-      containers: [{name: observer, image: ghcr.io/strat-relay/trading-platform-runtime@sha256:43acfe3b64c5e407f5fda9992e6a6f92509c51a9560ae6775b5f21ef87ea2548, env: [{name: RUNTIME_IMAGE_DIGEST, value: 'sha256:43acfe3b64c5e407f5fda9992e6a6f92509c51a9560ae6775b5f21ef87ea2548'}]}]
+      containers: [{name: observer, image: ghcr.io/strat-relay/trading-platform-runtime@sha256:3e756af231f0140e0dfdb4ce5ba17eb9d3dd50d2431ff18fe4ea2c36143fec21, env: [{name: RUNTIME_IMAGE_DIGEST, value: 'sha256:3e756af231f0140e0dfdb4ce5ba17eb9d3dd50d2431ff18fe4ea2c36143fec21'}]}]
 ---
 apiVersion: apps/v1
 kind: Deployment
