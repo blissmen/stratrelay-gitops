@@ -36,7 +36,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: migrate
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:267e6c0686dca8f0e275a04ed3ca9a0b85360281f8bd74deb9aa03e386edd4c5
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:6aeeedff709ea9b81723e669e08ae44b0e03f89618c59b360b0bd81748ce4cec
           imagePullPolicy: IfNotPresent
           command: [python, -m, postgres.migrate]
           envFrom:
