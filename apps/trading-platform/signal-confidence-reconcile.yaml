@@ -35,7 +35,7 @@ spec:
           containers:
             - name: reconcile
               # Replaced by the main V1 runtime's promoted immutable digest.
-              image: ghcr.io/strat-relay/trading-platform-runtime@sha256:fb857666807e61db90d452ab027efcf8a52a2f4380ba9c8f81d1facbbfeab2ea
+              image: ghcr.io/strat-relay/trading-platform-runtime@sha256:6aeeedff709ea9b81723e669e08ae44b0e03f89618c59b360b0bd81748ce4cec
               imagePullPolicy: IfNotPresent
               command: [python, -m, platform_api.signal_quality.backfill_confidence]
               args: [--limit, '100']
