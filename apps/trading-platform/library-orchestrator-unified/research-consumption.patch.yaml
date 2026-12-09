@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: library-orchestrator-unified
+  namespace: trading
+spec:
+  template:
+    spec:
+      containers:
+        - name: orchestrator
+          command:
+            - python
+            - -m
+            - research.library_event_service
+            - multi-orchestrator
+            - --manifest
+            - /config/intraday/run.json
+            - --manifest
+            - /config/daily/run.json
+            - --manifest
+            - /config/swing/run.json
+            - --manifest
+            - /config/trendline/run.json
+            - --manifest
+            - /config/library-canary/run.json
+          volumeMounts:
+            - name: library-canary-manifest
+              mountPath: /config/library-canary
+              readOnly: true
+      volumes:
+        - name: trendline-manifest
+          configMap:
+            name: trendline-20261202-r6-manifest
+        - name: library-canary-manifest
+          configMap:
+            name: library-events-library-canary-20261206-r1
