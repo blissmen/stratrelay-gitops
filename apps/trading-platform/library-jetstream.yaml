@@ -159,7 +159,8 @@ data:
             if not row:
                 raise ValueError('activation has not committed')
             state=row[0]
-            observer=ForwardObserver(cfg)
+            original_artifact=state.get('manifest',{}).get('artifact')
+            observer=ForwardObserver(cfg,artifact=original_artifact)
             observer.restore(state)
             expected={'schema':SCHEMA,'run_id':cfg.run_id,'binding':observer.binding,
                 'activation_time':cfg.activation_time,'transport':'JETSTREAM','execution_eligible':False,
