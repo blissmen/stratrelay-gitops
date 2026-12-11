@@ -439,6 +439,8 @@ spec:
           value: 'true'
         - name: LIBRARY_EVENT_RECOVERY_BATCH_SIZE
           value: '250'
+        - name: LIBRARY_EVENT_ELIGIBLE_BATCH_SIZE
+          value: '50'
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
