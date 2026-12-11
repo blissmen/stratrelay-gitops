@@ -316,7 +316,7 @@ spec:
         emptyDir: {}
       initContainers:
       - name: verify-activation
-        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:9df175eea8451ec3cc04b26fd0f3db557c4cc077e3828e1107e52bf95e185792
+        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:a3c63b9da922b755e38791775ba9a6933d828381c19cd5eea2ee80d8253581ed
         command:
         - python
         - /config/gate.py
@@ -395,7 +395,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: observer
-        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:07a2f41b81ee13ac70079cdc34d55f672fcec237dcd1c249cbe9b3fa4df354c7
+        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:a3c63b9da922b755e38791775ba9a6933d828381c19cd5eea2ee80d8253581ed
         command:
         - python
         - -m
@@ -420,7 +420,7 @@ spec:
             fieldRef:
               fieldPath: metadata.uid
         - name: RUNTIME_IMAGE_DIGEST
-          value: sha256:07a2f41b81ee13ac70079cdc34d55f672fcec237dcd1c249cbe9b3fa4df354c7
+          value: sha256:a3c63b9da922b755e38791775ba9a6933d828381c19cd5eea2ee80d8253581ed
         - name: RUNTIME_CONFIG_REVISION
           value: library-canary-20261206-r1-manifest@sha256:253eb617d89f24d89d7629f8889ada92b87a72ca9420f1bc48478d1d5b1abc9b
         - name: PGOPTIONS
@@ -477,7 +477,7 @@ spec:
         emptyDir: {}
       initContainers:
       - name: verify-activation
-        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:9df175eea8451ec3cc04b26fd0f3db557c4cc077e3828e1107e52bf95e185792
+        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:a3c63b9da922b755e38791775ba9a6933d828381c19cd5eea2ee80d8253581ed
         command:
         - python
         - /config/gate.py
@@ -561,7 +561,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: orchestrator
-        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:9df175eea8451ec3cc04b26fd0f3db557c4cc077e3828e1107e52bf95e185792
+        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:a3c63b9da922b755e38791775ba9a6933d828381c19cd5eea2ee80d8253581ed
         command:
         - python
         - -m
@@ -631,7 +631,7 @@ spec:
         emptyDir: {}
       initContainers:
       - name: verify-activation
-        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:9df175eea8451ec3cc04b26fd0f3db557c4cc077e3828e1107e52bf95e185792
+        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:a3c63b9da922b755e38791775ba9a6933d828381c19cd5eea2ee80d8253581ed
         command:
         - python
         - /config/gate.py
