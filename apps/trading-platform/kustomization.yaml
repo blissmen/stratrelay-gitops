@@ -35,6 +35,7 @@ resources:
   # Live PostgreSQL is at migration 056; this additive job applies 057.
   - trading-platform-schema-migrations.yaml
   - trading-platform-schema-migrations-network.yaml
+  - trading-postgres.yaml
   - trading-redis.yaml
   - market-data-collector.yaml
   - broker-view-populator.yaml
