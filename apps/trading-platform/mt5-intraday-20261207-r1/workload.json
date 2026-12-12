@@ -62,7 +62,7 @@
             "containers": [
               {
                 "name": "observer",
-                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:c74149163eb7b701a4f32b7979b822298300fce6324b8f14da5f5eb2766be8b6",
+                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:a3c63b9da922b755e38791775ba9a6933d828381c19cd5eea2ee80d8253581ed",
                 "command": [
                   "python",
                   "-m",
@@ -193,7 +193,7 @@
             "initContainers": [
               {
                 "name": "verify-research-registration",
-                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:c74149163eb7b701a4f32b7979b822298300fce6324b8f14da5f5eb2766be8b6",
+                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:a3c63b9da922b755e38791775ba9a6933d828381c19cd5eea2ee80d8253581ed",
                 "command": [
                   "python",
                   "-m",
