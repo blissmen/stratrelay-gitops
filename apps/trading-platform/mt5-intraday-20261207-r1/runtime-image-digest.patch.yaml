@@ -14,9 +14,13 @@ spec:
                 fieldRef:
                   fieldPath: metadata.uid
             - name: RUNTIME_IMAGE_DIGEST
-              value: sha256:c74149163eb7b701a4f32b7979b822298300fce6324b8f14da5f5eb2766be8b6
+              value: sha256:a3c63b9da922b755e38791775ba9a6933d828381c19cd5eea2ee80d8253581ed
             - name: RUNTIME_CONFIG_REVISION
               value: mt5-intraday-20261207-r1-manifest@sha256:613a85232d89cb5b5daf84eddfeeb08aed67616a139849bcae3a0aa95a953d35
+            - name: LIBRARY_EVENT_ELIGIBLE_BATCH_SIZE
+              value: "50"
+            - name: LIBRARY_EVENT_RECOVERY_BATCH_SIZE
+              value: "250"
 ---
 apiVersion: apps/v1
 kind: Deployment
