@@ -52,12 +52,19 @@ spec:
         app.kubernetes.io/name: trading-postgres
         app.kubernetes.io/part-of: trading-platform
     spec:
+      terminationGracePeriodSeconds: 120
       containers:
         - name: postgres
           image: postgres@sha256:5660c2cbfea50c7a9127d17dc4e48543eedd3d7a41a595a2dfa572471e37e64c
           command: ["/bin/sh", "-c"]
           args:
-            - "chown postgres:postgres /var/run/postgresql && chmod 03775 /var/run/postgresql && exec su postgres -c 'exec postgres -D $PGDATA -c shared_buffers=1GB -c effective_cache_size=2GB'"
+            - |
+              chown postgres:postgres /var/run/postgresql
+              chmod 03775 /var/run/postgresql
+              su postgres -c 'exec postgres -D $PGDATA -c shared_buffers=1GB -c effective_cache_size=2GB' &
+              PGPID=$!
+              trap "su postgres -c 'pg_ctl stop -D $PGDATA -m fast -t 60' 2>/dev/null; wait $PGPID" TERM INT
+              wait $PGPID
           ports:
             - name: postgres
               containerPort: 5432
