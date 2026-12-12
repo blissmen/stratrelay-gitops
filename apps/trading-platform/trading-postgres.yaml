@@ -55,6 +55,9 @@ spec:
       containers:
         - name: postgres
           image: postgres@sha256:5660c2cbfea50c7a9127d17dc4e48543eedd3d7a41a595a2dfa572471e37e64c
+          command: ["/bin/sh", "-c"]
+          args:
+            - "chown postgres:postgres /var/run/postgresql && chmod 03775 /var/run/postgresql && exec gosu postgres postgres -D $PGDATA"
           ports:
             - name: postgres
               containerPort: 5432
