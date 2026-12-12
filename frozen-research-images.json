@@ -64,9 +64,8 @@
       "status": "ACTIVE_RESEARCH_ONLY",
       "images": [
         "ghcr.io/strat-relay/trading-platform-runtime@sha256:aea54bddca5fbab3c3a173948394311be018eff49f815433cb1edb213f3e78f2",
-        "ghcr.io/strat-relay/trading-platform-runtime@sha256:9df175eea8451ec3cc04b26fd0f3db557c4cc077e3828e1107e52bf95e185792",
         "ghcr.io/strat-relay/trading-platform-runtime@sha256:db662c04242f86768ffa9c31c7fab47c63860df3eefba2a20761396912ab9af5",
-        "ghcr.io/strat-relay/trading-platform-runtime@sha256:07a2f41b81ee13ac70079cdc34d55f672fcec237dcd1c249cbe9b3fa4df354c7"
+        "ghcr.io/strat-relay/trading-platform-runtime@sha256:a3c63b9da922b755e38791775ba9a6933d828381c19cd5eea2ee80d8253581ed"
       ],
       "image_maintenance": {
         "previous_observer_image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:9df175eea8451ec3cc04b26fd0f3db557c4cc077e3828e1107e52bf95e185792",
@@ -78,7 +77,15 @@
         "platform_prs": [480, 484, 486],
         "production_preflight": "passed as library_event_observer; non-consuming",
         "checkpoint_reset": false,
-        "note": "PR #486 recovery continuation and bounded batch correction; original binding and checkpoints were not reset or replaced. Relay, orchestrator, init and durable consumer were not changed by the observer promotion."
+        "note": "PR #486 recovery continuation and bounded batch correction; original binding and checkpoints were not reset or replaced. Relay, orchestrator, init and durable consumer were not changed by the observer promotion.",
+        "transport_maintenance": {
+          "candidate_observer_image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:a3c63b9da922b755e38791775ba9a6933d828381c19cd5eea2ee80d8253581ed",
+          "previous_observer_image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:07a2f41b81ee13ac70079cdc34d55f672fcec237dcd1c249cbe9b3fa4df354c7",
+          "source_commit": "c06d8cbc75394cbba3d752b830915810290fa5a4",
+          "gitops_pr": 915,
+          "reason": "Approved library-event-observer batch-fetch correction; original run binding, checkpoints and strategy artifacts were preserved.",
+          "checkpoint_reset": false
+        }
       }
     },
     {
