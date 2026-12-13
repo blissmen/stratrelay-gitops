@@ -37,7 +37,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: populator
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:0f91f793626f447d7ee942b9c7d77bd47ca2bd42ba3fbe168161c2b7140e0cff
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:488be936902f3e58ffe0bb814dc5e885a060a0fb4e33748beba1e72edbfbc490
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "broker_view.service"]
           env:
