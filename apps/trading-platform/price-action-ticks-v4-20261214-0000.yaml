@@ -1,0 +1,582 @@
+# GitOps adoption manifest for PA tick v4 cutover — 2026-12-14 00:00 UTC.
+# Resources were applied directly during the cutover on 2026-12-13.  This file
+# adopts them into Flux inventory without changing any pod template, image, or
+# parameter.  The ConfigMap is immutable; Flux server-side apply is a no-op on
+# its data.  Deployments are adopted by field-manager transfer only.
+#
+# SR observer instance:   a053d11f-04e8-5b07-97af-3ed905a0b83f
+# ENG observer instance:  9e0a1490-ab47-5c1f-920f-9c2d88afd41f
+# runtime image:          sha256:488be936...bc490
+# t0:                     2026-12-14T00:00:00Z (1797206400)
+# execution_mode:         OFF  execution_eligible: false  broker_writes: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pa-ticks-20261214-0000-v4-manifests
+  namespace: trading
+  labels:
+    app.kubernetes.io/component: research-observer
+    app.kubernetes.io/part-of: trading-platform
+immutable: true
+data:
+  sr_retest.json: |-
+    {
+      "activation": {
+        "reason": "manifest is frozen before any observer activation",
+        "status": "BLOCKED_PENDING_HEALTH_CHECK"
+      },
+      "availability_policy": {
+        "post_t0_missing": "record gap; do not fill",
+        "pre_t0": "warmup only; no new entries",
+        "reconstructed": "label as delayed/reconstructed; never call live",
+        "stale_or_forming": "reject"
+      },
+      "entry_mode": "CONTEMPORANEOUS_CANDLE_OPEN",
+      "execution_isolation": {
+        "allowed_bridge_tools": [
+          "mt5_quote",
+          "mt5_rates",
+          "mt5_symbol_info"
+        ],
+        "broker_orders": false,
+        "execution_credentials": false,
+        "mode": "RESEARCH_READ_ONLY_LOCAL_PERSISTENCE",
+        "outbox": false,
+        "signal_publication": false
+      },
+      "freeze_status": "FROZEN_NOT_ACTIVATED",
+      "healthy_universe": [],
+      "instance_id": "a053d11f-04e8-5b07-97af-3ed905a0b83f",
+      "instrument_mapping": {
+        "BTCUSD": "BTCUSDm",
+        "USDJPY": "USDJPYm",
+        "XAUUSD": "XAUUSDm"
+      },
+      "manifest_hash": "d64fc861958b2bbb3280637ef2a08cfb2f2faab388c105676eb54de76edd5c12",
+      "market_input_policy": "pa-provider-tick.v1",
+      "minimum_review_sample_per_strategy": 100,
+      "observer_version": "price-action-forward-observer-v1",
+      "outcome_policy": {
+        "costs": "gross/reference only; no spread, commission, slippage, or net P&L",
+        "max_hold": "none",
+        "policy_version": "price-action-research-outcome-policy-v2",
+        "resolver_version": "shared-research-outcome-resolver-v2",
+        "same_candle": "ambiguous without lower timeframe evidence"
+      },
+      "run_id": "pa-ticks-20261214-0000-v4",
+      "schema": "price-action-forward-observer-v1",
+      "source_hash": "ab73daf6e1d5c86909d4efbab71c2bab2d77e2a8eb3aba57dbc3af2d3ecba5d4",
+      "strategies": {
+        "engulfing_continuation": {
+          "dependency_manifest_hash": "5786003d7f6545dd24aedc02ed003eda172f278f850fae1845bac1a6edf1230f",
+          "evaluator_version": "price-action-engulfing-continuation-v1-evaluator-1",
+          "parameter_hash": "e39630114425a73aea70ea8768273cba4eb3fd834cef6593a1d84618004127a1",
+          "parameters": {
+            "allow_same_candle_interaction_confirmation": false,
+            "context_timeframe": "H1",
+            "entry_gap_cancel_ticks": 8,
+            "execution_timeframe": "M15",
+            "max_pullback_bars": 6,
+            "minimum_engulfing_body_ticks": 4,
+            "minimum_planned_r": 1.5,
+            "stop_buffer_ticks": 2,
+            "swing_left_bars": 2,
+            "swing_right_bars": 2,
+            "zone_max_age_context_bars": 120,
+            "zone_tolerance_ticks": 8
+          },
+          "strategy_version": "PRICE_ACTION_ENGULFING_CONTINUATION@V1"
+        },
+        "sr_retest": {
+          "dependency_manifest_hash": "8a8356159ee0c3407ee915ab0d5d1213e3ca2fa6979e42e9ebd385e01ab42c6a",
+          "evaluator_version": "price-action-sr-retest-v1-evaluator-1",
+          "parameter_hash": "572a9be2cc48bdbcf07004a832803e7cd3cc4e1ffa0e4e0b11d3de60a5789e90",
+          "parameters": {
+            "allow_retest_confirmation": false,
+            "break_buffer_ticks": 1,
+            "context_timeframe": "H1",
+            "entry_gap_cancel_ticks": 8,
+            "execution_timeframe": "M15",
+            "level_lookback_context_bars": 80,
+            "level_max_age_context_bars": 120,
+            "level_tolerance_ticks": 8,
+            "max_retest_bars": 4,
+            "minimum_planned_r": 1.5,
+            "rejection_close_location": 0.65,
+            "rejection_min_wick_body_ratio": 1.5,
+            "stop_buffer_ticks": 2,
+            "swing_left_bars": 2,
+            "swing_right_bars": 2
+          },
+          "strategy_version": "PRICE_ACTION_SUPPORT_RESISTANCE_RETEST@V1"
+        }
+      },
+      "t0": "2026-12-14T00:00:00Z",
+      "timeframes": {
+        "context": "H1",
+        "execution": "M15"
+      },
+      "timestamp_semantics": "UTC candle-open; completed-candle confirmation; contemporaneous opening evidence only",
+      "universe_requested": [
+        "XAUUSD",
+        "BTCUSD",
+        "USDJPY"
+      ],
+      "window_days": 30
+    }
+  engulfing_continuation.json: |-
+    {
+      "activation": {
+        "reason": "manifest is frozen before any observer activation",
+        "status": "BLOCKED_PENDING_HEALTH_CHECK"
+      },
+      "availability_policy": {
+        "post_t0_missing": "record gap; do not fill",
+        "pre_t0": "warmup only; no new entries",
+        "reconstructed": "label as delayed/reconstructed; never call live",
+        "stale_or_forming": "reject"
+      },
+      "entry_mode": "CONTEMPORANEOUS_CANDLE_OPEN",
+      "execution_isolation": {
+        "allowed_bridge_tools": [
+          "mt5_quote",
+          "mt5_rates",
+          "mt5_symbol_info"
+        ],
+        "broker_orders": false,
+        "execution_credentials": false,
+        "mode": "RESEARCH_READ_ONLY_LOCAL_PERSISTENCE",
+        "outbox": false,
+        "signal_publication": false
+      },
+      "freeze_status": "FROZEN_NOT_ACTIVATED",
+      "healthy_universe": [],
+      "instance_id": "9e0a1490-ab47-5c1f-920f-9c2d88afd41f",
+      "instrument_mapping": {
+        "BTCUSD": "BTCUSDm",
+        "USDJPY": "USDJPYm",
+        "XAUUSD": "XAUUSDm"
+      },
+      "manifest_hash": "7b44fc762561f65e314083996e5fcc38943a253ba53460873098872a7bb0a870",
+      "market_input_policy": "pa-provider-tick.v1",
+      "minimum_review_sample_per_strategy": 100,
+      "observer_version": "price-action-forward-observer-v1",
+      "outcome_policy": {
+        "costs": "gross/reference only; no spread, commission, slippage, or net P&L",
+        "max_hold": "none",
+        "policy_version": "price-action-research-outcome-policy-v2",
+        "resolver_version": "shared-research-outcome-resolver-v2",
+        "same_candle": "ambiguous without lower timeframe evidence"
+      },
+      "run_id": "pa-ticks-20261214-0000-v4",
+      "schema": "price-action-forward-observer-v1",
+      "source_hash": "ab73daf6e1d5c86909d4efbab71c2bab2d77e2a8eb3aba57dbc3af2d3ecba5d4",
+      "strategies": {
+        "engulfing_continuation": {
+          "dependency_manifest_hash": "5786003d7f6545dd24aedc02ed003eda172f278f850fae1845bac1a6edf1230f",
+          "evaluator_version": "price-action-engulfing-continuation-v1-evaluator-1",
+          "parameter_hash": "e39630114425a73aea70ea8768273cba4eb3fd834cef6593a1d84618004127a1",
+          "parameters": {
+            "allow_same_candle_interaction_confirmation": false,
+            "context_timeframe": "H1",
+            "entry_gap_cancel_ticks": 8,
+            "execution_timeframe": "M15",
+            "max_pullback_bars": 6,
+            "minimum_engulfing_body_ticks": 4,
+            "minimum_planned_r": 1.5,
+            "stop_buffer_ticks": 2,
+            "swing_left_bars": 2,
+            "swing_right_bars": 2,
+            "zone_max_age_context_bars": 120,
+            "zone_tolerance_ticks": 8
+          },
+          "strategy_version": "PRICE_ACTION_ENGULFING_CONTINUATION@V1"
+        },
+        "sr_retest": {
+          "dependency_manifest_hash": "8a8356159ee0c3407ee915ab0d5d1213e3ca2fa6979e42e9ebd385e01ab42c6a",
+          "evaluator_version": "price-action-sr-retest-v1-evaluator-1",
+          "parameter_hash": "572a9be2cc48bdbcf07004a832803e7cd3cc4e1ffa0e4e0b11d3de60a5789e90",
+          "parameters": {
+            "allow_retest_confirmation": false,
+            "break_buffer_ticks": 1,
+            "context_timeframe": "H1",
+            "entry_gap_cancel_ticks": 8,
+            "execution_timeframe": "M15",
+            "level_lookback_context_bars": 80,
+            "level_max_age_context_bars": 120,
+            "level_tolerance_ticks": 8,
+            "max_retest_bars": 4,
+            "minimum_planned_r": 1.5,
+            "rejection_close_location": 0.65,
+            "rejection_min_wick_body_ratio": 1.5,
+            "stop_buffer_ticks": 2,
+            "swing_left_bars": 2,
+            "swing_right_bars": 2
+          },
+          "strategy_version": "PRICE_ACTION_SUPPORT_RESISTANCE_RETEST@V1"
+        }
+      },
+      "t0": "2026-12-14T00:00:00Z",
+      "timeframes": {
+        "context": "H1",
+        "execution": "M15"
+      },
+      "timestamp_semantics": "UTC candle-open; completed-candle confirmation; contemporaneous opening evidence only",
+      "universe_requested": [
+        "XAUUSD",
+        "BTCUSD",
+        "USDJPY"
+      ],
+      "window_days": 30
+    }
+  preflight.py: |
+    """Read-only startup guard for this concrete PA observation cutover."""
+    import json
+    import os
+    from pathlib import Path
+    import time
+
+    POLICY = 'pa-provider-tick.v1'
+    ALLOWED = ('research.price_action_observer_state', 'research.price_action_observer_evaluation')
+
+
+    def require(value, reason):
+        if not value:
+            raise ValueError(reason)
+
+
+    def check(conn, manifest, key, instance, now=None):
+        require(manifest['instance_id'] == instance, 'manifest/instance mismatch')
+        require(manifest['market_input_policy'] == POLICY, 'input policy mismatch')
+        require(manifest['entry_mode'] == 'CONTEMPORANEOUS_CANDLE_OPEN', 'entry mode mismatch')
+        t0 = int(__import__('datetime').datetime.fromisoformat(manifest['t0'].replace('Z', '+00:00')).timestamp())
+        expected = manifest['strategies'][key]
+        with conn.cursor() as cur:
+            cur.execute('BEGIN READ ONLY')
+            cur.execute('SELECT rolsuper,rolcreaterole,rolcreatedb,rolreplication,rolbypassrls FROM pg_roles WHERE rolname=current_user')
+            require(not any(cur.fetchone()), 'observer role has administrative privileges')
+            cur.execute("""SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                WHERE n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+                  AND c.relkind IN ('r','p','v','m','f')
+                  AND (n.nspname||'.'||c.relname) <> ALL(%s)
+                  AND has_table_privilege(current_user,c.oid,'INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')""", (list(ALLOWED),))
+            require(cur.fetchone()[0] == 0, 'observer role can write outside the two PA research tables')
+            cur.execute("""SELECT bool_and(has_table_privilege(current_user,t,p)) FROM (VALUES
+                ('research.price_action_observer_state','SELECT'),
+                ('research.price_action_observer_state','INSERT'),
+                ('research.price_action_observer_state','UPDATE'),
+                ('research.price_action_observer_evaluation','SELECT'),
+                ('research.price_action_observer_evaluation','INSERT')) AS required(t,p)""")
+            require(cur.fetchone()[0] is True, 'required PA research privileges missing')
+            cur.execute("""SELECT v.evaluator_key,v.version_label,v.lifecycle,p.parameter_set_id,p.fingerprint,
+                p.values,p.frozen,i.attributes,i.execution_mode,i.execution_eligible,i.instruments
+                FROM strategy_mgmt.strategy_instance_v2 i
+                JOIN strategy_mgmt.strategy_version v ON v.id=i.strategy_version_id
+                JOIN strategy_mgmt.parameter_set p ON p.id=i.parameter_set_id AND p.strategy_version_id=v.id
+                WHERE i.id=%s::uuid""", (instance,))
+            row = cur.fetchone()
+            require(row is not None, 'corrected instance registration missing')
+            evaluator, version, lifecycle, parameter, digest, values, frozen, attrs, mode, eligible, instruments = row
+            evaluator_keys = {'sr_retest': 'price_action_sr_retest_v1',
+                              'engulfing_continuation': 'price_action_engulfing_continuation_v1'}
+            require(evaluator == evaluator_keys[key] and version == 'V1' and lifecycle == 'FROZEN', 'version binding mismatch')
+            require(frozen and digest == expected['parameter_hash'] and values == expected['parameters'], 'frozen parameter mismatch')
+            require(attrs.get('parameter_set_id') == parameter, 'explicit parameter reference missing')
+            require(attrs.get('market_input_policy') == POLICY and attrs.get('corrected_run_id') == manifest['run_id'], 'run binding mismatch')
+            require(attrs.get('publication_activation_time') == t0 and attrs.get('manifest_hash') == manifest['manifest_hash'], 'T0/manifest binding mismatch')
+            require(attrs.get('forward_image') == os.environ['PA_EXPECTED_IMAGE'], 'runtime image binding mismatch')
+            require(attrs.get('broker_writes') is False and mode == 'OFF' and eligible is False, 'execution isolation mismatch')
+            require(not attrs.get('instance_id') and not attrs.get('legacy_instance_id'), 'legacy identity alias forbidden')
+            require(sorted(instruments) == sorted(manifest['universe_requested']), 'instrument scope mismatch')
+            cur.execute('SELECT state FROM research.price_action_observer_state WHERE instance_id=%s', (instance,))
+            state = cur.fetchone()
+            if state:
+                require(state[0].get('market_input_policy') == POLICY and state[0].get('t0') == manifest['t0'], 'incompatible checkpoint')
+            else:
+                require((time.time() if now is None else now) < t0, 'planned T0 passed before bootstrap; generate a new run')
+        conn.rollback()
+
+
+    def main():
+        from postgres.config import PostgresConfig
+        from postgres.db import connect
+        config = PostgresConfig.from_env()
+        config.require_explicit_target()
+        manifest = json.loads(Path(os.environ['PRICE_ACTION_MANIFEST_PATH']).read_text())
+        with connect(config) as conn:
+            check(conn, manifest, os.environ['PRICE_ACTION_STRATEGY'], os.environ['PRICE_ACTION_INSTANCE_ID'])
+        print('Corrected PA registration and research-only database privileges verified')
+
+
+    if __name__ == '__main__':
+        try:
+            main()
+        except Exception as exc:
+            # Do not echo connection strings, credentials or database error details.
+            print('PA cutover preflight blocked: ' + (('ModuleNotFoundError: ' + str(exc.name)) if isinstance(exc, ModuleNotFoundError) else (str(exc) if isinstance(exc, ValueError) else type(exc).__name__)))
+            raise SystemExit(1)
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pa-tick-sr-45a307b2ab
+  namespace: trading
+  labels:
+    app.kubernetes.io/component: research-observer
+    app.kubernetes.io/name: pa-tick-sr-45a307b2ab
+    app.kubernetes.io/part-of: trading-platform
+    stratrelay.app/status: research
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pa-tick-sr-45a307b2ab
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: research-observer
+        app.kubernetes.io/name: pa-tick-sr-45a307b2ab
+        app.kubernetes.io/part-of: trading-platform
+        stratrelay.app/status: research
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: verify-research-registration
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:488be936902f3e58ffe0bb814dc5e885a060a0fb4e33748beba1e72edbfbc490
+          command: [python, /config/preflight.py]
+          envFrom:
+            - secretRef:
+                name: price-action-corrected-observer-db
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: trading-redis-auth
+                  key: password
+            - {name: MARKET_DATA_REDIS_URL, value: "redis://:$(REDIS_PASSWORD)@trading-redis.trading.svc:6379/0"}
+            - {name: PRICE_ACTION_INSTANCE_ID, value: a053d11f-04e8-5b07-97af-3ed905a0b83f}
+            - {name: PRICE_ACTION_STRATEGY, value: sr_retest}
+            - {name: PRICE_ACTION_MANIFEST_PATH, value: /config/sr_retest.json}
+            - {name: PRICE_ACTION_ENTRY_MODE, value: CONTEMPORANEOUS_CANDLE_OPEN}
+            - {name: PRICE_ACTION_POLL_SECONDS, value: "10"}
+            - {name: PRICE_ACTION_SYMBOL_MAP, value: '{"XAUUSD": "XAUUSDm", "BTCUSD": "BTCUSDm", "USDJPY": "USDJPYm"}'}
+            - {name: EXECUTION_AUTHORITY_MODE, value: DISABLED}
+            - {name: SIGNAL_AUTHORITY_MODE, value: RESEARCH_ONLY}
+            - {name: ORCHESTRATOR_MODE, value: "false"}
+            - {name: PA_EXPECTED_IMAGE, value: "ghcr.io/strat-relay/trading-platform-runtime@sha256:488be936902f3e58ffe0bb814dc5e885a060a0fb4e33748beba1e72edbfbc490"}
+            - {name: PGCONNECT_TIMEOUT, value: "10"}
+            - {name: PYTHONPATH, value: /app}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 768Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - {mountPath: /config, name: manifest, readOnly: true}
+      containers:
+        - name: observer
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:488be936902f3e58ffe0bb814dc5e885a060a0fb4e33748beba1e72edbfbc490
+          imagePullPolicy: IfNotPresent
+          command: [python, -m, research.price_action_forward_runtime, run]
+          envFrom:
+            - secretRef:
+                name: price-action-corrected-observer-db
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: trading-redis-auth
+                  key: password
+            - {name: MARKET_DATA_REDIS_URL, value: "redis://:$(REDIS_PASSWORD)@trading-redis.trading.svc:6379/0"}
+            - {name: PRICE_ACTION_INSTANCE_ID, value: a053d11f-04e8-5b07-97af-3ed905a0b83f}
+            - {name: PRICE_ACTION_STRATEGY, value: sr_retest}
+            - {name: PRICE_ACTION_MANIFEST_PATH, value: /config/sr_retest.json}
+            - {name: PRICE_ACTION_ENTRY_MODE, value: CONTEMPORANEOUS_CANDLE_OPEN}
+            - {name: PRICE_ACTION_POLL_SECONDS, value: "10"}
+            - {name: PRICE_ACTION_SYMBOL_MAP, value: '{"XAUUSD": "XAUUSDm", "BTCUSD": "BTCUSDm", "USDJPY": "USDJPYm"}'}
+            - {name: EXECUTION_AUTHORITY_MODE, value: DISABLED}
+            - {name: SIGNAL_AUTHORITY_MODE, value: RESEARCH_ONLY}
+            - {name: ORCHESTRATOR_MODE, value: "false"}
+            - {name: PA_EXPECTED_IMAGE, value: "ghcr.io/strat-relay/trading-platform-runtime@sha256:488be936902f3e58ffe0bb814dc5e885a060a0fb4e33748beba1e72edbfbc490"}
+            - {name: PGCONNECT_TIMEOUT, value: "10"}
+            - {name: PYTHONPATH, value: /app}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 768Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          readinessProbe:
+            exec:
+              command: [python, -m, research.price_action_forward_runtime, health]
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 10
+          startupProbe:
+            exec:
+              command: [python, -m, research.price_action_forward_runtime, health]
+            failureThreshold: 60
+            periodSeconds: 30
+            timeoutSeconds: 10
+          livenessProbe:
+            exec:
+              command: [python, -m, research.price_action_forward_runtime, health]
+            initialDelaySeconds: 30
+            periodSeconds: 60
+            timeoutSeconds: 10
+          volumeMounts:
+            - {mountPath: /tmp, name: tmp}
+            - {mountPath: /config, name: manifest, readOnly: true}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+        - name: manifest
+          configMap:
+            name: pa-ticks-20261214-0000-v4-manifests
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pa-tick-engulf-45a307b2ab
+  namespace: trading
+  labels:
+    app.kubernetes.io/component: research-observer
+    app.kubernetes.io/name: pa-tick-engulf-45a307b2ab
+    app.kubernetes.io/part-of: trading-platform
+    stratrelay.app/status: research
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pa-tick-engulf-45a307b2ab
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: research-observer
+        app.kubernetes.io/name: pa-tick-engulf-45a307b2ab
+        app.kubernetes.io/part-of: trading-platform
+        stratrelay.app/status: research
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: verify-research-registration
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:488be936902f3e58ffe0bb814dc5e885a060a0fb4e33748beba1e72edbfbc490
+          command: [python, /config/preflight.py]
+          envFrom:
+            - secretRef:
+                name: price-action-corrected-observer-db
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: trading-redis-auth
+                  key: password
+            - {name: MARKET_DATA_REDIS_URL, value: "redis://:$(REDIS_PASSWORD)@trading-redis.trading.svc:6379/0"}
+            - {name: PRICE_ACTION_INSTANCE_ID, value: 9e0a1490-ab47-5c1f-920f-9c2d88afd41f}
+            - {name: PRICE_ACTION_STRATEGY, value: engulfing_continuation}
+            - {name: PRICE_ACTION_MANIFEST_PATH, value: /config/engulfing_continuation.json}
+            - {name: PRICE_ACTION_ENTRY_MODE, value: CONTEMPORANEOUS_CANDLE_OPEN}
+            - {name: PRICE_ACTION_POLL_SECONDS, value: "10"}
+            - {name: PRICE_ACTION_SYMBOL_MAP, value: '{"XAUUSD": "XAUUSDm", "BTCUSD": "BTCUSDm", "USDJPY": "USDJPYm"}'}
+            - {name: EXECUTION_AUTHORITY_MODE, value: DISABLED}
+            - {name: SIGNAL_AUTHORITY_MODE, value: RESEARCH_ONLY}
+            - {name: ORCHESTRATOR_MODE, value: "false"}
+            - {name: PA_EXPECTED_IMAGE, value: "ghcr.io/strat-relay/trading-platform-runtime@sha256:488be936902f3e58ffe0bb814dc5e885a060a0fb4e33748beba1e72edbfbc490"}
+            - {name: PGCONNECT_TIMEOUT, value: "10"}
+            - {name: PYTHONPATH, value: /app}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 768Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - {mountPath: /config, name: manifest, readOnly: true}
+      containers:
+        - name: observer
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:488be936902f3e58ffe0bb814dc5e885a060a0fb4e33748beba1e72edbfbc490
+          imagePullPolicy: IfNotPresent
+          command: [python, -m, research.price_action_forward_runtime, run]
+          envFrom:
+            - secretRef:
+                name: price-action-corrected-observer-db
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: trading-redis-auth
+                  key: password
+            - {name: MARKET_DATA_REDIS_URL, value: "redis://:$(REDIS_PASSWORD)@trading-redis.trading.svc:6379/0"}
+            - {name: PRICE_ACTION_INSTANCE_ID, value: 9e0a1490-ab47-5c1f-920f-9c2d88afd41f}
+            - {name: PRICE_ACTION_STRATEGY, value: engulfing_continuation}
+            - {name: PRICE_ACTION_MANIFEST_PATH, value: /config/engulfing_continuation.json}
+            - {name: PRICE_ACTION_ENTRY_MODE, value: CONTEMPORANEOUS_CANDLE_OPEN}
+            - {name: PRICE_ACTION_POLL_SECONDS, value: "10"}
+            - {name: PRICE_ACTION_SYMBOL_MAP, value: '{"XAUUSD": "XAUUSDm", "BTCUSD": "BTCUSDm", "USDJPY": "USDJPYm"}'}
+            - {name: EXECUTION_AUTHORITY_MODE, value: DISABLED}
+            - {name: SIGNAL_AUTHORITY_MODE, value: RESEARCH_ONLY}
+            - {name: ORCHESTRATOR_MODE, value: "false"}
+            - {name: PA_EXPECTED_IMAGE, value: "ghcr.io/strat-relay/trading-platform-runtime@sha256:488be936902f3e58ffe0bb814dc5e885a060a0fb4e33748beba1e72edbfbc490"}
+            - {name: PGCONNECT_TIMEOUT, value: "10"}
+            - {name: PYTHONPATH, value: /app}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 768Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          readinessProbe:
+            exec:
+              command: [python, -m, research.price_action_forward_runtime, health]
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 10
+          startupProbe:
+            exec:
+              command: [python, -m, research.price_action_forward_runtime, health]
+            failureThreshold: 60
+            periodSeconds: 30
+            timeoutSeconds: 10
+          livenessProbe:
+            exec:
+              command: [python, -m, research.price_action_forward_runtime, health]
+            initialDelaySeconds: 30
+            periodSeconds: 60
+            timeoutSeconds: 10
+          volumeMounts:
+            - {mountPath: /tmp, name: tmp}
+            - {mountPath: /config, name: manifest, readOnly: true}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+        - name: manifest
+          configMap:
+            name: pa-ticks-20261214-0000-v4-manifests
