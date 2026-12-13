@@ -58,9 +58,10 @@ spec:
           image: postgres@sha256:5660c2cbfea50c7a9127d17dc4e48543eedd3d7a41a595a2dfa572471e37e64c
           command: ["/bin/sh", "-c"]
           args:
-            - |
-              echo "DIAGNOSTIC HOLD: postgres intentionally not started. Exec into pod for read-only inspection."
-              sleep infinity
+            - "chown postgres:postgres /var/run/postgresql && chmod 03775 /var/run/postgresql && exec su postgres -c 'exec postgres -D $PGDATA'"
+          securityContext:
+            appArmorProfile:
+              type: Unconfined
           ports:
             - name: postgres
               containerPort: 5432
@@ -86,7 +87,7 @@ spec:
               value: /var/lib/postgresql/data/pgdata
           resources:
             requests:
-              cpu: "250m"
+              cpu: "1000m"
               memory: "2Gi"
             limits:
               cpu: "2000m"
