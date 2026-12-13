@@ -71,7 +71,7 @@
             "containers": [
               {
                 "name": "observer",
-                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:ae350816b60b27a70728f6cac54a8c8c8e27952b29a51da2a060ee6a89bfb35f",
+                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:87328a82d1024e882ef2bf4ee7bd928695625422be9d2a3b0a0dc3970db9ae18",
                 "imagePullPolicy": "IfNotPresent",
                 "command": [
                   "python",
@@ -138,7 +138,7 @@
                   },
                   {
                     "name": "PA_EXPECTED_IMAGE",
-                    "value": "ghcr.io/strat-relay/trading-platform-runtime@sha256:ae350816b60b27a70728f6cac54a8c8c8e27952b29a51da2a060ee6a89bfb35f"
+                    "value": "ghcr.io/strat-relay/trading-platform-runtime@sha256:87328a82d1024e882ef2bf4ee7bd928695625422be9d2a3b0a0dc3970db9ae18"
                   },
                   {
                     "name": "PGCONNECT_TIMEOUT",
@@ -234,7 +234,7 @@
             ],
             "initContainers": [
               {
-                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:ae350816b60b27a70728f6cac54a8c8c8e27952b29a51da2a060ee6a89bfb35f",
+                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:87328a82d1024e882ef2bf4ee7bd928695625422be9d2a3b0a0dc3970db9ae18",
                 "envFrom": [
                   {
                     "secretRef": {
@@ -294,7 +294,7 @@
                   },
                   {
                     "name": "PA_EXPECTED_IMAGE",
-                    "value": "ghcr.io/strat-relay/trading-platform-runtime@sha256:ae350816b60b27a70728f6cac54a8c8c8e27952b29a51da2a060ee6a89bfb35f"
+                    "value": "ghcr.io/strat-relay/trading-platform-runtime@sha256:87328a82d1024e882ef2bf4ee7bd928695625422be9d2a3b0a0dc3970db9ae18"
                   },
                   {
                     "name": "PGCONNECT_TIMEOUT",
@@ -489,7 +489,7 @@
             "containers": [
               {
                 "name": "observer",
-                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:ae350816b60b27a70728f6cac54a8c8c8e27952b29a51da2a060ee6a89bfb35f",
+                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:87328a82d1024e882ef2bf4ee7bd928695625422be9d2a3b0a0dc3970db9ae18",
                 "imagePullPolicy": "IfNotPresent",
                 "command": [
                   "python",
@@ -556,7 +556,7 @@
                   },
                   {
                     "name": "PA_EXPECTED_IMAGE",
-                    "value": "ghcr.io/strat-relay/trading-platform-runtime@sha256:ae350816b60b27a70728f6cac54a8c8c8e27952b29a51da2a060ee6a89bfb35f"
+                    "value": "ghcr.io/strat-relay/trading-platform-runtime@sha256:87328a82d1024e882ef2bf4ee7bd928695625422be9d2a3b0a0dc3970db9ae18"
                   },
                   {
                     "name": "PGCONNECT_TIMEOUT",
@@ -652,7 +652,7 @@
             ],
             "initContainers": [
               {
-                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:ae350816b60b27a70728f6cac54a8c8c8e27952b29a51da2a060ee6a89bfb35f",
+                "image": "ghcr.io/strat-relay/trading-platform-runtime@sha256:87328a82d1024e882ef2bf4ee7bd928695625422be9d2a3b0a0dc3970db9ae18",
                 "envFrom": [
                   {
                     "secretRef": {
@@ -712,7 +712,7 @@
                   },
                   {
                     "name": "PA_EXPECTED_IMAGE",
-                    "value": "ghcr.io/strat-relay/trading-platform-runtime@sha256:ae350816b60b27a70728f6cac54a8c8c8e27952b29a51da2a060ee6a89bfb35f"
+                    "value": "ghcr.io/strat-relay/trading-platform-runtime@sha256:87328a82d1024e882ef2bf4ee7bd928695625422be9d2a3b0a0dc3970db9ae18"
                   },
                   {
                     "name": "PGCONNECT_TIMEOUT",
