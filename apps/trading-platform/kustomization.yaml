@@ -57,6 +57,10 @@ resources:
   # Fresh 17:45 UTC PA run; bounded, primary-verified registration and activation Jobs.
   - price-action-corrected-20261019-1745.json
 
+  # Provider-tick PA v4 cutover 2026-12-14 00:00 UTC; adoption of live deployments.
+  # Execution mode OFF; execution_eligible false; broker_writes false; t0 1797206400.
+  - price-action-ticks-v4-20261214-0000.yaml
+
   # Isolated Donchian V2; immutable run and registration/activation startup gate.
   - donchian-v2-20261020-2111-v1.json
   - donchian-v2-network.json
