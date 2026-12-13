@@ -33,4 +33,4 @@ spec:
             name: trendline-20261202-r6-manifest
         - name: library-canary-manifest
           configMap:
-            name: library-events-library-canary-20261206-r1
+            name: library-events-library-canary-20261206-r1-v2
