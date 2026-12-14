@@ -137,6 +137,28 @@ spec:
         - port: 5432
           protocol: TCP
 ---
+# Client-service forwards authenticated push-subscription and inbox requests
+# to notification-service. Keep this permission scoped to that service only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: stratrelay-notification-client-ingress
+  namespace: trading
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: notification-service
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: client-service
+      ports:
+        - port: 8080
+          protocol: TCP
+---
 # Internal billing calls must reach client-service to resolve saved plan
 # configurations. Keep this permission narrower than the public auth ingress:
 # only payment-service may initiate TCP/8080 requests to client-service.
