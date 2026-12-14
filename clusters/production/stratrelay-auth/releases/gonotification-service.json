@@ -1,5 +1,5 @@
 {
   "repository": "strat-relay/gonotification-service",
-  "commit": "5f9f9c3c3a5f79cb1c14abb007716d6c8edcd351",
-  "image": "ghcr.io/strat-relay/gonotification-service@sha256:57e2f0fbf9b7140c68c6c7bea0175abab60c8c0ccf5260e0ec4520f97a660aa5"
+  "commit": "5c85013db3a4f452d32cbb24ada78eb17453d8ea",
+  "image": "ghcr.io/strat-relay/gonotification-service@sha256:756d335779ec7e95c86e96e4aea33d0325baed34c4152ec2a47f379fdfa84980"
 }
