@@ -1,6 +1,6 @@
 {
   "repository": "strat-relay/platform-tools",
-  "commit": "201b43acdf497bc707c6c49dcd11b401d7e5e177",
+  "commit": "9ed6dce38ea6b4b1dc4dede44858db88c2734b55",
   "images": [
     {
       "name": "trading-platform-api-router",
@@ -22,9 +22,9 @@
     },
     {
       "name": "trading-platform-runtime",
-      "tag": "sha-201b43acdf497bc707c6c49dcd11b401d7e5e177",
-      "digest": "sha256:61f62a44442de913e8763778ad8d48fbbbc3ad588cc8b71a284c16d2f58ac736",
-      "reference": "ghcr.io/strat-relay/trading-platform-runtime@sha256:61f62a44442de913e8763778ad8d48fbbbc3ad588cc8b71a284c16d2f58ac736"
+      "tag": "sha-9ed6dce38ea6b4b1dc4dede44858db88c2734b55",
+      "digest": "sha256:61f3395234a83624a9415149268a45e4c6907a812de59ffbd08e432f771c3237",
+      "reference": "ghcr.io/strat-relay/trading-platform-runtime@sha256:61f3395234a83624a9415149268a45e4c6907a812de59ffbd08e432f771c3237"
     }
   ]
 }
