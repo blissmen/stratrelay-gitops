@@ -77,6 +77,25 @@ spec:
                 secretKeyRef:
                   name: stratrelay-auth-secrets
                   key: resend-from
+            - name: INTERNAL_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: stratrelay-auth-secrets
+                  key: internal-api-key
+            - name: VAPID_PUBLIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: stratrelay-auth-secrets
+                  key: vapid-public-key
+                  optional: true
+            - name: VAPID_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: stratrelay-auth-secrets
+                  key: vapid-private-key
+                  optional: true
+            - name: VAPID_SUBJECT
+              value: mailto:hello@stratrelay.app
           readinessProbe:
             httpGet:
               path: /health
