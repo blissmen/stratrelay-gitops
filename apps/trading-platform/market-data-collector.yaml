@@ -41,7 +41,7 @@ spec:
           # platform-tools #527, source 9fc0cccb5709863658c1f2543f86589cbd5ee5f6.
           # Dec 13 2026 07:15–07:20 UTC crypto maintenance window added.
           # Independent hot-quote lifecycles; event production remains OFF.
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:4d54a2ec4931010e566ba452aba89e1402ac638a3f3f27695376f757bf631bd3
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:61f62a44442de913e8763778ad8d48fbbbc3ad588cc8b71a284c16d2f58ac736
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "market_data_cache.service"]
           envFrom:
