@@ -79,6 +79,8 @@ spec:
               value: http://iam-service.trading.svc.cluster.local:8080
             - name: PLATFORM_API_URL
               value: http://platform-api-router.trading.svc.cluster.local:22351
+            - name: NOTIFICATION_BASE_URL
+              value: http://notification-service.trading.svc.cluster.local:8080
           readinessProbe:
             httpGet:
               path: /actuator/health
