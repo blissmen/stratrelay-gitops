@@ -38,10 +38,11 @@ spec:
           type: RuntimeDefault
       containers:
         - name: collector
-          # platform-tools #528 (dba5275), source 143a50f8880c70324212d68bc94dc3a3b2989b4c.
-          # Phase 1 market-data resilience: durable gap lifecycle, archive backoff enforcement,
-          # per-TF completeness guard. Event production remains OFF (MARKET_DATA_EVENT_MODE=OFF).
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:57834358741a8b431e340cc29af1b4c632fd83d0c4ec051b3d622a0a38058593
+          # platform-tools #534 (9ed6dce), source commit for Phase 2 completeness enforcement.
+          # Phase 2 market-data completeness: positive TF validation (continuity, freshness,
+          # required history), complete_timeframes written to Redis state+snapshot, all-or-nothing
+          # event gate preserved. Event production remains OFF (MARKET_DATA_EVENT_MODE=OFF).
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:61f3395234a83624a9415149268a45e4c6907a812de59ffbd08e432f771c3237
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "market_data_cache.service"]
           envFrom:
