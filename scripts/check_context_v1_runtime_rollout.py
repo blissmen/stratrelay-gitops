@@ -1,25 +1,49 @@
 """Validate rendered storage cutover wiring; this does not certify image contents."""
 import argparse
+from copy import deepcopy
 import json
 import re
 from pathlib import Path
 import yaml
 
 MAIN='mt5-native-bridge-main-runtime'
+COMPONENT_WORKLOADS={
+    'market-data-collector',
+    'mt5-native-bridge-main-runtime',
+    'liquidity-live-runtime',
+}
+COMPONENT_RELEASES={
+    515: {
+        'repository': 'strat-relay/platform-tools',
+        'workflow': 'Release',
+        'run_number': 515,
+        'run_id': 49758096275,
+        'commit': 'ae81643e43ed35556e1fddc65b80190bf2bb52a5',
+        'runtime_reference': 'ghcr.io/strat-relay/trading-platform-runtime@sha256:cee610910d29da4604fca78adb34ad05b9f407ed241886d41311e5dcb49d272a',
+    },
+}
 
 
-def validate(documents,release=None):
+def _resources(documents):
     resources={(d['kind'],d['metadata']['name']):d for d in documents if d}
+    return resources
+
+
+def _validate_common(documents, expected_image):
+    resources=_resources(documents)
     main=resources[('Deployment',MAIN)]
     assert main['spec']['strategy']['type']=='Recreate','old source containers must stop before import'
     spec=main['spec']['template']['spec']
     containers={c['name']:c for c in spec['containers']}
     image=containers['context-paper']['image']
     assert re.fullmatch(r'ghcr.io/strat-relay/trading-platform-runtime@sha256:[a-f0-9]{64}',image),'immutable main runtime digest required'
-    if release:
-        refs={entry['name']:entry['reference'] for entry in release['images']}
-        assert image==refs['trading-platform-runtime'],'runtime must match promoted release manifest'
+    if expected_image is not None:
+        assert image==expected_image,'runtime must match the selected immutable release artifact'
+    assert set(containers)=={'context-paper','context-v2-research','orchestrator-shadow','context-post-exit-observer'}
+    assert all(container['image']==image for container in containers.values()),\
+        'all Context runtime containers must use the selected immutable release artifact'
     init=spec['initContainers']
+    assert len(init)==2,'Context runtime must have exactly the two validated init containers'
     assert [c['name'] for c in init[:2]]==['context-v1-schema','context-v1-import'],'schema must precede import'
     for container in init[:2]:
         assert container['image']==image,'init containers must inherit the promoted runtime digest'
@@ -47,23 +71,110 @@ def validate(documents,release=None):
     pod=job['template']['spec']
     assert pod['automountServiceAccountToken'] is False
     worker=pod['containers'][0]
-    assert worker['image']==image,'confidence reconciliation must use the promoted runtime digest'
     assert worker['command']==['python','-m','platform_api.signal_quality.backfill_confidence']
     assert worker['args']==['--limit','100']
     for name in ('signal-confidence-reconcile-egress','signal-confidence-reconcile-postgres-ingress'):
         assert ('NetworkPolicy',name) in resources,'missing confidence database network path'
+    return resources,image
+
+
+def validate(documents,release=None):
+    expected_image=None
+    if release:
+        refs={entry['name']:entry['reference'] for entry in release['images']}
+        expected_image=refs['trading-platform-runtime']
+    resources,image=_validate_common(documents,expected_image)
+    worker=resources[('CronJob','signal-confidence-reconcile')]['spec']['jobTemplate']['spec']['template']['spec']['containers'][0]
+    assert worker['image']==image,'confidence reconciliation must use the promoted runtime digest'
     return {'configuration_valid':True,'runtime_image':image,
             'backend_release_prerequisite':'platform-tools PR #344 main release and image promotion must be verified before merge'}
+
+
+def validate_component(documents,scope,base_documents):
+    assert scope.get('mode')=='component','component validation requires an explicit component scope'
+    release=scope.get('release') or {}
+    release_number=release.get('run_number')
+    assert release_number in COMPONENT_RELEASES,'unsupported component release'
+    expected_release=COMPONENT_RELEASES[release_number]
+    assert release==expected_release,'component release provenance is not the approved immutable artifact'
+    assert set(scope.get('workloads',()))==COMPONENT_WORKLOADS,'component workload scope mismatch'
+    resources,image=_validate_common(documents,expected_release['runtime_reference'])
+    base=_resources(base_documents)
+    assert set(resources)==set(base),'component and base renders have different resource sets'
+    changed={key for key in resources if resources[key]!=base[key]}
+    expected={('Deployment',name) for name in COMPONENT_WORKLOADS}
+    assert changed==expected,f'unexpected rendered resource changes: {sorted(changed-expected)}'
+    assert resources[('CronJob','signal-confidence-reconcile')]==base[('CronJob','signal-confidence-reconcile')],\
+        'signal-confidence-reconcile must remain unchanged in component mode'
+    # Normalize only the explicitly approved fields, then compare whole resources.
+    for name in COMPONENT_WORKLOADS:
+        key=('Deployment',name)
+        actual=deepcopy(resources[key])
+        original=base[key]
+        pod=actual['spec']['template']['spec']
+        old_pod=original['spec']['template']['spec']
+        for field in ('containers','initContainers'):
+            old_by_name={c['name']:c for c in old_pod.get(field, [])}
+            assert set(old_by_name)=={c['name'] for c in pod.get(field, [])}
+            for c in pod.get(field, []):
+                old=old_by_name[c['name']]
+                assert c['image']==image, f"{name}/{c['name']} must use the component digest"
+                c['image']=old['image']
+                if name=='market-data-collector' and c['name']=='collector':
+                    current=next(e for e in c['env'] if e['name']=='MARKET_DATA_EVENT_MODE')
+                    assert current=={'name':'MARKET_DATA_EVENT_MODE','value':'JETSTREAM_OUTBOX'}
+                    current.update(next(e for e in old['env'] if e['name']=='MARKET_DATA_EVENT_MODE'))
+                if name==MAIN and c['name']=='orchestrator-shadow':
+                    expected_env={
+                        'RUNTIME_INSTANCE_ID': {'fieldRef': {'fieldPath':'metadata.name'}},
+                        'RUNTIME_WORKLOAD_IDENTITY': 'trading/mt5-native-bridge-main-runtime/orchestrator-shadow',
+                        'RUNTIME_IMAGE_DIGEST': image.split('@',1)[1],
+                        'RUNTIME_CONFIG_REVISION': {'secretKeyRef': {'name':'trading-csr-runtime-authorization','key':'config_revision','optional':True}},
+                        'CSR_RUNTIME_ASSIGNMENTS': {'secretKeyRef': {'name':'trading-csr-runtime-authorization','key':'assignments','optional':True}},
+                    }
+                    for env_name, value in expected_env.items():
+                        matches=[e for e in c['env'] if e['name']==env_name]
+                        assert matches==[{'name':env_name, 'value' if isinstance(value,str) else 'valueFrom':value}], f'bad CSR binding: {env_name}'
+                    c['env']=[e for e in c['env'] if e['name'] not in expected_env]
+                if name==MAIN and c['name']=='context-v1-schema':
+                    script=' '.join(c['args'])
+                    assert 'SET TRANSACTION READ ONLY' in script and 'apply_migrations' not in script
+                    assert all(checksum in script for checksum in (
+                        '5c60f431af35ab36f8789743457e6b7c9dce9c112a2190247d0bdc63fc34792f',
+                        'c6bf61954b62b95063e637a76db81e559fae16406789cccf98cd27b520e87fb5',
+                    )), 'administrative migration ledger checks are required'
+                    assert c['env']==[{'name':'TRADING_POSTGRES_DSN','valueFrom':{'secretKeyRef':{'name':'trading-runtime-endpoints','key':'TRADING_POSTGRES_DSN'}}}], 'schema check must use ordinary runtime credentials'
+                    c['args']=old['args']
+                    c['env']=old['env']
+        assert actual==original, f'unapproved configuration change in {name}'
+    collector=resources[('Deployment','market-data-collector')]
+    collector_env={e['name']:e.get('value') for e in collector['spec']['template']['spec']['containers'][0]['env']}
+    assert collector_env.get('MARKET_DATA_EVENT_MODE')=='JETSTREAM_OUTBOX',\
+        'component rollout must preserve the intentional collector event overlay'
+    return {'configuration_valid':True,'validation_mode':'component',
+            'runtime_image':image,'release_run':release_number,
+            'unchanged_workload':'signal-confidence-reconcile'}
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('rendered',type=Path)
     parser.add_argument('--release',type=Path)
+    parser.add_argument('--mode',choices=('coordinated','component'),default='coordinated')
+    parser.add_argument('--component-scope',type=Path)
+    parser.add_argument('--base-rendered',type=Path)
     args=parser.parse_args()
     documents=list(yaml.safe_load_all(args.rendered.read_text()))
-    release=json.loads(args.release.read_text()) if args.release else None
-    print(json.dumps(validate(documents,release),indent=2))
+    if args.mode=='component':
+        if not args.component_scope or not args.base_rendered:
+            parser.error('component mode requires --component-scope and --base-rendered')
+        scope=json.loads(args.component_scope.read_text())
+        base_documents=list(yaml.safe_load_all(args.base_rendered.read_text()))
+        result=validate_component(documents,scope,base_documents)
+    else:
+        release=json.loads(args.release.read_text()) if args.release else None
+        result=validate(documents,release)
+    print(json.dumps(result,indent=2))
 
 
 if __name__=='__main__':main()

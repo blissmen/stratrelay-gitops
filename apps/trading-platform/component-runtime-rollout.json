@@ -1,0 +1,16 @@
+{
+  "mode": "component",
+  "release": {
+    "repository": "strat-relay/platform-tools",
+    "workflow": "Release",
+    "run_number": 515,
+    "run_id": 49758096275,
+    "commit": "ae81643e43ed35556e1fddc65b80190bf2bb52a5",
+    "runtime_reference": "ghcr.io/strat-relay/trading-platform-runtime@sha256:cee610910d29da4604fca78adb34ad05b9f407ed241886d41311e5dcb49d272a"
+  },
+  "workloads": [
+    "market-data-collector",
+    "mt5-native-bridge-main-runtime",
+    "liquidity-live-runtime"
+  ]
+}

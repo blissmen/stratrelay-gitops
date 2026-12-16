@@ -1,25 +1,55 @@
 from copy import deepcopy
+import json
 import os
 from pathlib import Path
 import unittest
 import yaml
-from check_context_v1_runtime_rollout import validate,MAIN
+
+try:
+    from check_context_v1_runtime_rollout import validate, validate_component, MAIN
+except ModuleNotFoundError:
+    from scripts.check_context_v1_runtime_rollout import validate, validate_component, MAIN
 
 
 @unittest.skipUnless(os.getenv('CONTEXT_V1_RENDERED_MANIFEST'),'rendered manifest not configured')
 class ContextRuntimeRolloutTests(unittest.TestCase):
     def setUp(self):
+        self.mode=os.getenv('CONTEXT_V1_VALIDATION_MODE','coordinated')
         self.documents=list(yaml.safe_load_all(Path(os.environ['CONTEXT_V1_RENDERED_MANIFEST']).read_text()))
+        if self.mode=='component':
+            self.base_documents=list(yaml.safe_load_all(Path(os.environ['CONTEXT_V1_BASE_RENDERED_MANIFEST']).read_text()))
+            self.scope=json.loads(Path(os.environ['CONTEXT_V1_COMPONENT_SCOPE']).read_text())
+        else:
+            self.release=json.loads(Path(os.environ['CONTEXT_V1_RELEASE_MANIFEST']).read_text())
         self.main=next(d for d in self.documents if d and d['kind']=='Deployment' and d['metadata']['name']==MAIN)
         self.spec=self.main['spec']['template']['spec']
         self.cron=next(d for d in self.documents if d and d['kind']=='CronJob' and d['metadata']['name']=='signal-confidence-reconcile')
 
     def rejected(self):
         with self.assertRaises((AssertionError,KeyError)):
-            validate(self.documents)
+            if self.mode=='component':
+                validate_component(self.documents,self.scope,self.base_documents)
+            else:
+                validate(self.documents,self.release)
 
-    def test_coordinated_render_is_valid(self):
-        self.assertTrue(validate(self.documents)['configuration_valid'])
+    def test_selected_render_is_valid(self):
+        if self.mode=='component':
+            result=validate_component(self.documents,self.scope,self.base_documents)
+        else:
+            result=validate(self.documents,self.release)
+        self.assertTrue(result['configuration_valid'])
+
+    def test_coordinated_validator_remains_strict(self):
+        if self.mode!='component':
+            self.assertTrue(validate(self.documents,self.release)['configuration_valid'])
+            return
+        documents=deepcopy(self.documents)
+        main=next(d for d in documents if d and d['kind']=='Deployment' and d['metadata']['name']==MAIN)
+        image=next(c for c in main['spec']['template']['spec']['containers'] if c['name']=='context-paper')['image']
+        cron=next(d for d in documents if d and d['kind']=='CronJob' and d['metadata']['name']=='signal-confidence-reconcile')
+        cron['spec']['jobTemplate']['spec']['template']['spec']['containers'][0]['image']=image
+        release={'images':[{'name':'trading-platform-runtime','reference':image}]}
+        self.assertTrue(validate(documents,release)['configuration_valid'])
 
     def test_concurrent_old_source_is_rejected(self):
         self.main['spec']['strategy']['type']='RollingUpdate';self.rejected()
@@ -55,9 +85,43 @@ class ContextRuntimeRolloutTests(unittest.TestCase):
         self.documents=[d for d in self.documents if not (d and d['metadata']['name']=='signal-confidence-reconcile-postgres-ingress')]
         self.rejected()
 
+    def test_collector_digest_is_required(self):
+        if self.mode!='component':
+            self.skipTest('component rollout only')
+        collector=next(d for d in self.documents if d and d['metadata']['name']=='market-data-collector' and d['kind']=='Deployment')
+        collector['spec']['template']['spec']['containers'][0]['image']='other-image'
+        self.rejected()
+
+    def test_unapproved_liquidity_configuration_is_rejected(self):
+        if self.mode!='component':
+            self.skipTest('component rollout only')
+        liquidity=next(d for d in self.documents if d and d['metadata']['name']=='liquidity-live-runtime' and d['kind']=='Deployment')
+        env=liquidity['spec']['template']['spec']['containers'][0]['env']
+        next(e for e in env if e['name']=='LIQUIDITY_LIVE_RUNTIME_MODE')['value']='LIVE'
+        self.rejected()
+
+    def test_migration_application_in_init_is_rejected(self):
+        if self.mode!='component':
+            self.skipTest('component rollout only')
+        self.spec['initContainers'][0]['args'][0]+='\napply_migrations(conn)'
+        self.rejected()
+
+    def test_binding_requires_approved_workload_identity(self):
+        if self.mode!='component':
+            self.skipTest('component rollout only')
+        env=next(c for c in self.spec['containers'] if c['name']=='orchestrator-shadow')['env']
+        next(e for e in env if e['name']=='RUNTIME_WORKLOAD_IDENTITY')['value']='unapproved'
+        self.rejected()
+
     def test_mismatched_release_provenance_is_rejected(self):
-        with self.assertRaises(AssertionError):
-            validate(self.documents,{'images':[{'name':'trading-platform-runtime','reference':'another-digest'}]})
+        if self.mode=='component':
+            scope=deepcopy(self.scope)
+            scope['release']['runtime_reference']='another-digest'
+            with self.assertRaises(AssertionError):
+                validate_component(self.documents,scope,self.base_documents)
+        else:
+            with self.assertRaises(AssertionError):
+                validate(self.documents,{'images':[{'name':'trading-platform-runtime','reference':'another-digest'}]})
 
 
 if __name__=='__main__':unittest.main()
