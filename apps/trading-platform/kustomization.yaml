@@ -32,7 +32,8 @@ resources:
   - runtimes-network.yaml
   - liquidity-live-runtime.yaml
   - price-action-observers.yaml
-  # Live PostgreSQL is at migration 056; this additive job applies 057.
+  # Schema migration remains separately controlled; this pinned Job is not
+  # updated by the application runtime rollout.
   - trading-platform-schema-migrations.yaml
   - trading-platform-schema-migrations-network.yaml
   - trading-postgres.yaml
@@ -137,9 +138,4 @@ replacements:
         fieldPaths:
           - spec.template.spec.initContainers.[name=context-v1-schema].image
           - spec.template.spec.initContainers.[name=context-v1-import].image
-      - select:
-          kind: CronJob
-          name: signal-confidence-reconcile
-        fieldPaths:
-          - spec.jobTemplate.spec.template.spec.containers.[name=reconcile].image
 

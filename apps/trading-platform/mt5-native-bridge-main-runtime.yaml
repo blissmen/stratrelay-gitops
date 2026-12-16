@@ -34,7 +34,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: orchestrator-shadow
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:387f3d4d3fbfb008a41370c38fe30dc7b99f46c71ad186866c80b8e04ca9b354
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:cee610910d29da4604fca78adb34ad05b9f407ed241886d41311e5dcb49d272a
           imagePullPolicy: IfNotPresent
           command:
             - sh
@@ -52,6 +52,28 @@ spec:
           # from PostgreSQL (platform-tools #32), so no platform.json is mounted.
           workingDir: /app
           env:
+            # CSR assignments are not created by this Deployment. Until an authorized
+            # enrollment supplies the binding Secret, the CSR attestation path is inactive.
+            - name: RUNTIME_INSTANCE_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: RUNTIME_WORKLOAD_IDENTITY
+              value: trading/mt5-native-bridge-main-runtime/orchestrator-shadow
+            - name: RUNTIME_IMAGE_DIGEST
+              value: sha256:cee610910d29da4604fca78adb34ad05b9f407ed241886d41311e5dcb49d272a
+            - name: RUNTIME_CONFIG_REVISION
+              valueFrom:
+                secretKeyRef:
+                  name: trading-csr-runtime-authorization
+                  key: config_revision
+                  optional: true
+            - name: CSR_RUNTIME_ASSIGNMENTS
+              valueFrom:
+                secretKeyRef:
+                  name: trading-csr-runtime-authorization
+                  key: assignments
+                  optional: true
             - name: TRADING_PLATFORM_RUNTIME_DIR
               value: /work/runtime
             - name: CONTEXT_RUNNER_STATE_DIR
@@ -101,7 +123,7 @@ spec:
             capabilities:
               drop: [ALL]
         - name: context-paper
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:387f3d4d3fbfb008a41370c38fe30dc7b99f46c71ad186866c80b8e04ca9b354
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:cee610910d29da4604fca78adb34ad05b9f407ed241886d41311e5dcb49d272a
           imagePullPolicy: IfNotPresent
           command:
             - sh
@@ -151,7 +173,7 @@ spec:
           # V2 is an independent research-only evaluator. It must not share V1's
           # state, manifest, lock, or ledger even though both runners use the same
           # runtime PVC and read-only market-data path.
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:387f3d4d3fbfb008a41370c38fe30dc7b99f46c71ad186866c80b8e04ca9b354
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:cee610910d29da4604fca78adb34ad05b9f407ed241886d41311e5dcb49d272a
           imagePullPolicy: IfNotPresent
           command:
             - sh
@@ -202,7 +224,7 @@ spec:
         - name: context-post-exit-observer
           # Research-only observer. It shares the Context state PVC but has no bridge,
           # PostgreSQL, execution, or broker credentials.
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:387f3d4d3fbfb008a41370c38fe30dc7b99f46c71ad186866c80b8e04ca9b354
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:cee610910d29da4604fca78adb34ad05b9f407ed241886d41311e5dcb49d272a
           imagePullPolicy: IfNotPresent
           command:
             - python

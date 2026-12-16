@@ -13,41 +13,35 @@ spec:
     spec:
       initContainers:
         - name: context-v1-schema
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:387f3d4d3fbfb008a41370c38fe30dc7b99f46c71ad186866c80b8e04ca9b354
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:cee610910d29da4604fca78adb34ad05b9f407ed241886d41311e5dcb49d272a
           imagePullPolicy: IfNotPresent
           command: [python, -c]
           args:
             - |
-              # Import the new capability before applying any schema changes.
+              # Verify the required schema without applying pending migrations.
               from context_structure_retrace.runtime_store import RuntimeStore
-              from postgres.db import connect, apply_migrations
-              with connect() as conn:
-                  applied = apply_migrations(conn)
+              from postgres.db import connect
+              store = RuntimeStore(connect_fn=connect)
+              with store.connect(readonly=True) as conn:
                   with conn.cursor() as cur:
+                      cur.execute("SET TRANSACTION READ ONLY")
                       cur.execute("SELECT 1 FROM platform.schema_migrations WHERE version='098'")
                       if cur.fetchone() is None:
                           raise RuntimeError('shared runtime migration 098 is missing')
-              print({'schema_ready': '098', 'applied': applied})
+                      for version, checksum in (
+                          ('158', '5c60f431af35ab36f8789743457e6b7c9dce9c112a2190247d0bdc63fc34792f'),
+                          ('159', 'c6bf61954b62b95063e637a76db81e559fae16406789cccf98cd27b520e87fb5'),
+                      ):
+                          cur.execute("SELECT checksum_sha256 FROM platform.schema_migrations WHERE version=%s", (version,))
+                          if cur.fetchone() != (checksum,):
+                              raise RuntimeError(f'CSR authorization migration {version} is missing or mismatched')
+              print({'schema_ready': ['098', '158', '159'], 'migration_apply': 'disabled'})
           env:
-            # Schema migrations may contain owner-only DDL.  Keep the
-            # application role on the runtime/import containers, but run this
-            # isolated init step with the existing database admin secret.
-            - name: PGHOST
-              value: trading-postgres.trading.svc.cluster.local
-            - name: PGPORT
-              value: "5432"
-            - name: PGDATABASE
-              value: trading_platform
-            - name: PGUSER
+            - name: TRADING_POSTGRES_DSN
               valueFrom:
                 secretKeyRef:
-                  name: trading-postgres-auth
-                  key: POSTGRES_ADMIN_USER
-            - name: PGPASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: trading-postgres-auth
-                  key: POSTGRES_ADMIN_PASSWORD
+                  name: trading-runtime-endpoints
+                  key: TRADING_POSTGRES_DSN
           securityContext:
             runAsUser: 101
             runAsGroup: 101
@@ -59,7 +53,7 @@ spec:
             requests: {cpu: 50m, memory: 64Mi}
             limits: {cpu: 300m, memory: 256Mi}
         - name: context-v1-import
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:387f3d4d3fbfb008a41370c38fe30dc7b99f46c71ad186866c80b8e04ca9b354
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:cee610910d29da4604fca78adb34ad05b9f407ed241886d41311e5dcb49d272a
           imagePullPolicy: IfNotPresent
           command: [python, -m, context_structure_retrace.bootstrap_runtime]
           args: [--offline]

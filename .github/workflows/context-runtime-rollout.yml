@@ -28,11 +28,48 @@ jobs:
       - uses: azure/setup-kubectl@776406bce94f63e41d621b960d78ee25c8b76ede # v4
         with:
           version: v1.31.4
+      - name: Select validation scope
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BASE_SHA: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = pull_request ]; then
+            base_sha="$PR_BASE_SHA"
+          else
+            base_sha="$PUSH_BASE_SHA"
+          fi
+          git fetch --no-tags origin "$base_sha"
+          if git diff --name-only "$base_sha" "$GITHUB_SHA" | grep -Fxq apps/trading-platform/component-runtime-rollout.json; then
+            echo "mode=component" >> "$GITHUB_OUTPUT"
+            echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=coordinated" >> "$GITHUB_OUTPUT"
+          fi
       - name: Render production trading workloads
         run: kubectl kustomize apps/trading-platform > "$RUNNER_TEMP/context-runtime.yaml"
+      - name: Render base trading workloads for component comparison
+        if: steps.scope.outputs.mode == 'component'
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base-repo" "${{ steps.scope.outputs.base_sha }}"
+          kubectl kustomize "$RUNNER_TEMP/base-repo/apps/trading-platform" > "$RUNNER_TEMP/context-runtime-base.yaml"
       - name: Check coordinated database activation
+        if: steps.scope.outputs.mode == 'coordinated'
         run: python3 scripts/check_context_v1_runtime_rollout.py "$RUNNER_TEMP/context-runtime.yaml" --release apps/trading-platform/release.json
+      - name: Check component-scoped database activation
+        if: steps.scope.outputs.mode == 'component'
+        run: >-
+          python3 scripts/check_context_v1_runtime_rollout.py
+          "$RUNNER_TEMP/context-runtime.yaml"
+          --mode component
+          --component-scope apps/trading-platform/component-runtime-rollout.json
+          --base-rendered "$RUNNER_TEMP/context-runtime-base.yaml"
       - name: Exercise rollout guard regressions
         env:
           CONTEXT_V1_RENDERED_MANIFEST: ${{ runner.temp }}/context-runtime.yaml
+          CONTEXT_V1_BASE_RENDERED_MANIFEST: ${{ runner.temp }}/context-runtime-base.yaml
+          CONTEXT_V1_COMPONENT_SCOPE: apps/trading-platform/component-runtime-rollout.json
+          CONTEXT_V1_RELEASE_MANIFEST: apps/trading-platform/release.json
+          CONTEXT_V1_VALIDATION_MODE: ${{ steps.scope.outputs.mode }}
         run: python3 -m unittest discover -s scripts -p test_context_v1_runtime_rollout.py -v
