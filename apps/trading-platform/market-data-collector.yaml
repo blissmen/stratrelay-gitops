@@ -41,8 +41,8 @@ spec:
           # platform-tools #534 (9ed6dce), source commit for Phase 2 completeness enforcement.
           # Phase 2 market-data completeness: positive TF validation (continuity, freshness,
           # required history), complete_timeframes written to Redis state+snapshot, all-or-nothing
-          # event gate preserved. Event production remains OFF (MARKET_DATA_EVENT_MODE=OFF).
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:b3f3d4ec8234377c1a681d49cd94ec27669644de052932fce656a5dc878d2e46
+          # event gate preserved. Preserve the intentional production overlay.
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:7fe2dcdcfc27ed7f448d86a8e921e9499c5df786cf0c6c81500e1ce08547206b
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "market_data_cache.service"]
           envFrom:
@@ -55,7 +55,7 @@ spec:
             # target and privileges. Existing immutable runtime already supports
             # commit-before-cache archival; do not repin frozen strategy images.
             - {name: MARKET_DATA_ARCHIVE_ENABLED, value: 'true'}
-            - {name: MARKET_DATA_EVENT_MODE, value: 'OFF'}
+            - {name: MARKET_DATA_EVENT_MODE, value: 'JETSTREAM_OUTBOX'}
             # Optional native UTC daily data for the five Swing research definitions.
             # No observer activation, publication-mode change or execution permission.
             - {name: MARKET_DATA_D1_SYMBOLS, value: 'BTCUSDm'}
