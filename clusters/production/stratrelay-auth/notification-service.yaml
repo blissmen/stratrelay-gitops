@@ -28,7 +28,7 @@ spec:
         - name: ghcr-pull
       initContainers:
         - name: migrate
-          image: ghcr.io/strat-relay/gonotification-service@sha256:b4dfc425e273b73227fe52ce0438bbeb9ead8998ab69170ea29001ef18de88e9
+          image: ghcr.io/strat-relay/gonotification-service@sha256:cabcc759af3c22e8b4dd9db0671a33c43ace7b61573af390cde8b9ebb2c79d13
           imagePullPolicy: IfNotPresent
           command: ["sh", "-c"]
           args:
@@ -46,7 +46,7 @@ spec:
                   key: notification-database-url
       containers:
         - name: notification-service
-          image: ghcr.io/strat-relay/gonotification-service@sha256:b4dfc425e273b73227fe52ce0438bbeb9ead8998ab69170ea29001ef18de88e9
+          image: ghcr.io/strat-relay/gonotification-service@sha256:cabcc759af3c22e8b4dd9db0671a33c43ace7b61573af390cde8b9ebb2c79d13
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
