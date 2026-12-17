@@ -3,10 +3,10 @@
   "release": {
     "repository": "strat-relay/platform-tools",
     "workflow": "Release",
-    "run_number": 515,
-    "run_id": 49758096275,
-    "commit": "ae81643e43ed35556e1fddc65b80190bf2bb52a5",
-    "runtime_reference": "ghcr.io/strat-relay/trading-platform-runtime@sha256:cee610910d29da4604fca78adb34ad05b9f407ed241886d41311e5dcb49d272a"
+    "run_number": 517,
+    "run_id": 49970391694,
+    "commit": "6e98bcab2f0ee5c24eb4a99866c6c8b708b48210",
+    "runtime_reference": "ghcr.io/strat-relay/trading-platform-runtime@sha256:e5f4b1ee9004a9900549309dd7c57fc5abfecc11304f94377285ede02e17c1cb"
   },
   "workloads": [
     "market-data-collector",

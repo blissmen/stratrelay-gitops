@@ -113,6 +113,20 @@ class ContextRuntimeRolloutTests(unittest.TestCase):
         next(e for e in env if e['name']=='RUNTIME_WORKLOAD_IDENTITY')['value']='unapproved'
         self.rejected()
 
+    def test_missing_migration_160_gate_is_rejected(self):
+        if self.mode!='component' or self.scope['release']['run_number']!=517:
+            self.skipTest('release 517 only')
+        self.spec['initContainers'][0]['args'][0]=self.spec['initContainers'][0]['args'][0].replace(
+            '42aca0aff0e23098289b43b1b4ffd364faa4ccaf77e1a5984d44e24582b69e6f', '0'*64)
+        self.rejected()
+
+    def test_enrollment_secret_change_is_rejected(self):
+        if self.mode!='component':
+            self.skipTest('component rollout only')
+        env=next(c for c in self.spec['containers'] if c['name']=='orchestrator-shadow')['env']
+        next(e for e in env if e['name']=='CSR_RUNTIME_ASSIGNMENTS')['valueFrom']['secretKeyRef']['name']='wrong-secret'
+        self.rejected()
+
     def test_mismatched_release_provenance_is_rejected(self):
         if self.mode=='component':
             scope=deepcopy(self.scope)
