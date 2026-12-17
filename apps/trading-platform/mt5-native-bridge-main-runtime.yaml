@@ -52,8 +52,9 @@ spec:
           # from PostgreSQL (platform-tools #32), so no platform.json is mounted.
           workingDir: /app
           env:
-            # CSR assignments are not created by this Deployment. Until an authorized
-            # enrollment supplies the binding Secret, the CSR attestation path is inactive.
+            # CSR assignments are created only through the authorized control plane.
+            # Runtime discovery reads ACTIVE assignments for this exact workload.
+            # Keep static binding Secret support for rollback to the prior image.
             - name: RUNTIME_INSTANCE_ID
               valueFrom:
                 fieldRef:
@@ -68,6 +69,8 @@ spec:
                   name: trading-csr-runtime-authorization
                   key: config_revision
                   optional: true
+            - name: CSR_RUNTIME_DISCOVER_ASSIGNMENTS
+              value: "true"
             - name: CSR_RUNTIME_ASSIGNMENTS
               valueFrom:
                 secretKeyRef:

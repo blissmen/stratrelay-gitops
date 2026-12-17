@@ -57,6 +57,27 @@ spec:
                   name: stratrelay-auth-secrets
                   key: jwt-issuer
                   optional: true
+            # Console execution promotion (migration 161). Dedicated secret
+            # references are optional so a missing provisioning step fails closed
+            # in the promotion API, without taking unrelated API reads offline.
+            - name: TRADING_CSR_APPROVER_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: trading-csr-approver-db
+                  key: dsn
+                  optional: true
+            - name: TRADING_CSR_CONTROL_PLANE_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: trading-csr-control-plane-db
+                  key: dsn
+                  optional: true
+            - name: CSR_PROMOTION_WORKLOAD_IDENTITY
+              value: trading/mt5-native-bridge-main-runtime/orchestrator-shadow
+            # Studio V1 records separate decisions for a single human operator.
+            # Set true in installations requiring two different human operators.
+            - name: CSR_PROMOTION_REQUIRE_DISTINCT_OPERATOR
+              value: "false"
             # Catalog writes require signed IAM OPS_ADMIN authorization and
             # verified IAM actor attribution in platform-tools. This switch
             # does not grant operator roles or bypass JWT verification.
