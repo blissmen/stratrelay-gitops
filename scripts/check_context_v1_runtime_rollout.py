@@ -21,6 +21,14 @@ COMPONENT_RELEASES={
         'commit': 'ae81643e43ed35556e1fddc65b80190bf2bb52a5',
         'runtime_reference': 'ghcr.io/strat-relay/trading-platform-runtime@sha256:cee610910d29da4604fca78adb34ad05b9f407ed241886d41311e5dcb49d272a',
     },
+    517: {
+        'repository': 'strat-relay/platform-tools',
+        'workflow': 'Release',
+        'run_number': 517,
+        'run_id': 49970391694,
+        'commit': '6e98bcab2f0ee5c24eb4a99866c6c8b708b48210',
+        'runtime_reference': 'ghcr.io/strat-relay/trading-platform-runtime@sha256:e5f4b1ee9004a9900549309dd7c57fc5abfecc11304f94377285ede02e17c1cb',
+    },
 }
 
 
@@ -135,7 +143,13 @@ def validate_component(documents,scope,base_documents):
                     for env_name, value in expected_env.items():
                         matches=[e for e in c['env'] if e['name']==env_name]
                         assert matches==[{'name':env_name, 'value' if isinstance(value,str) else 'valueFrom':value}], f'bad CSR binding: {env_name}'
-                    c['env']=[e for e in c['env'] if e['name'] not in expected_env]
+                    if release_number==515:
+                        c['env']=[e for e in c['env'] if e['name'] not in expected_env]
+                    else:
+                        # Subsequent rollout preserves all existing enrollment
+                        # references and changes only the declared image digest.
+                        previous=next(e for e in old['env'] if e['name']=='RUNTIME_IMAGE_DIGEST')
+                        next(e for e in c['env'] if e['name']=='RUNTIME_IMAGE_DIGEST')['value']=previous['value']
                 if name==MAIN and c['name']=='context-v1-schema':
                     script=' '.join(c['args'])
                     assert 'SET TRANSACTION READ ONLY' in script and 'apply_migrations' not in script
@@ -144,6 +158,17 @@ def validate_component(documents,scope,base_documents):
                         'c6bf61954b62b95063e637a76db81e559fae16406789cccf98cd27b520e87fb5',
                     )), 'administrative migration ledger checks are required'
                     assert c['env']==[{'name':'TRADING_POSTGRES_DSN','valueFrom':{'secretKeyRef':{'name':'trading-runtime-endpoints','key':'TRADING_POSTGRES_DSN'}}}], 'schema check must use ordinary runtime credentials'
+                    if release_number==517:
+                        # Only add the verified 160 ledger gate to the existing
+                        # read-only script; do not allow arbitrary startup SQL.
+                        assert len(old['args'])==1 and len(c['args'])==1
+                        previous=old['args'][0]
+                        line159="('159', 'c6bf61954b62b95063e637a76db81e559fae16406789cccf98cd27b520e87fb5'),"
+                        line160="('160', '42aca0aff0e23098289b43b1b4ffd364faa4ccaf77e1a5984d44e24582b69e6f'),"
+                        assert line159 in previous and "['098', '158', '159']" in previous
+                        expected_script=previous.replace(line159,line159+'\n            '+line160).replace(
+                            "['098', '158', '159']", "['098', '158', '159', '160']")
+                        assert c['args']==[expected_script], 'exact read-only migration 160 gate required'
                     c['args']=old['args']
                     c['env']=old['env']
         assert actual==original, f'unapproved configuration change in {name}'
