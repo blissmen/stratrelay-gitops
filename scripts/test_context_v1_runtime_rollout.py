@@ -127,6 +127,47 @@ class ContextRuntimeRolloutTests(unittest.TestCase):
         next(e for e in env if e['name']=='CSR_RUNTIME_ASSIGNMENTS')['valueFrom']['secretKeyRef']['name']='wrong-secret'
         self.rejected()
 
+    def promotion_only(self):
+        if self.mode != 'component' or self.scope['release']['run_number'] != 518:
+            self.skipTest('release 518 only')
+
+    def test_promotion_migration_161_gate_is_required(self):
+        self.promotion_only()
+        self.spec['initContainers'][0]['args'][0] = self.spec['initContainers'][0]['args'][0].replace(
+            'ed7dbddf56f73f2ebbf247e82d35416f070b734748814f693dd89b1960c8094b', '0'*64)
+        self.rejected()
+
+    def test_promotion_discovery_is_required(self):
+        self.promotion_only()
+        env = next(c for c in self.spec['containers'] if c['name']=='orchestrator-shadow')['env']
+        next(e for e in env if e['name']=='CSR_RUNTIME_DISCOVER_ASSIGNMENTS')['value'] = 'false'
+        self.rejected()
+
+    def test_promotion_control_api_digest_is_required(self):
+        self.promotion_only()
+        api = next(d for d in self.documents if d and d['kind']=='Deployment' and d['metadata']['name']=='platform-signals-api')
+        api['spec']['template']['spec']['containers'][0]['image'] = 'wrong-image'
+        self.rejected()
+
+    def test_promotion_dedicated_dsn_is_required(self):
+        self.promotion_only()
+        api = next(d for d in self.documents if d and d['kind']=='Deployment' and d['metadata']['name']=='platform-signals-api')
+        env = api['spec']['template']['spec']['containers'][0]['env']
+        next(e for e in env if e['name']=='TRADING_CSR_CONTROL_PLANE_DSN')['valueFrom']['secretKeyRef']['name']='trading-runtime-endpoints'
+        self.rejected()
+
+    def test_promotion_no_privileged_dsn_in_runtime(self):
+        self.promotion_only()
+        env = next(c for c in self.spec['containers'] if c['name']=='orchestrator-shadow')['env']
+        env.append({'name': 'TRADING_CSR_CONTROL_PLANE_DSN', 'valueFrom': {'secretKeyRef': {'name': 'trading-csr-control-plane-db', 'key': 'dsn'}}})
+        self.rejected()
+
+    def test_promotion_migration_job_unchanged(self):
+        self.promotion_only()
+        job = next(d for d in self.documents if d and d['kind']=='Job')
+        job['spec']['template']['spec']['containers'][0]['image'] = 'wrong-image'
+        self.rejected()
+
     def test_mismatched_release_provenance_is_rejected(self):
         if self.mode=='component':
             scope=deepcopy(self.scope)
