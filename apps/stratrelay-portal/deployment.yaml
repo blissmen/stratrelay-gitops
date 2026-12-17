@@ -22,7 +22,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: stratrelay-portal
-          image: ghcr.io/strat-relay/portal@sha256:d5617f4683746c24a5ea06b5a28a5ad80fa49c5e0c87c08739c0eb457812d475
+          image: ghcr.io/strat-relay/portal@sha256:830411d05ee09342b0b2c02b1b5d2ba5532be3c0758b0ae60ff7cce4ff6b160e
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
