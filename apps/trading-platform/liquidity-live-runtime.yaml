@@ -34,7 +34,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: runtime
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:e5f4b1ee9004a9900549309dd7c57fc5abfecc11304f94377285ede02e17c1cb
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:19d58a4a0dc9e390329f40d1b27cd64624d4fd4a1d21a401ac9f7ea7772cfa57
           imagePullPolicy: IfNotPresent
           command:
             - sh
