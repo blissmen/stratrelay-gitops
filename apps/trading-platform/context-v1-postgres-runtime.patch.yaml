@@ -13,7 +13,7 @@ spec:
     spec:
       initContainers:
         - name: context-v1-schema
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:e5f4b1ee9004a9900549309dd7c57fc5abfecc11304f94377285ede02e17c1cb
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:19d58a4a0dc9e390329f40d1b27cd64624d4fd4a1d21a401ac9f7ea7772cfa57
           imagePullPolicy: IfNotPresent
           command: [python, -c]
           args:
@@ -32,11 +32,12 @@ spec:
                           ('158', '5c60f431af35ab36f8789743457e6b7c9dce9c112a2190247d0bdc63fc34792f'),
                           ('159', 'c6bf61954b62b95063e637a76db81e559fae16406789cccf98cd27b520e87fb5'),
                           ('160', '42aca0aff0e23098289b43b1b4ffd364faa4ccaf77e1a5984d44e24582b69e6f'),
+                          ('161', 'ed7dbddf56f73f2ebbf247e82d35416f070b734748814f693dd89b1960c8094b'),
                       ):
                           cur.execute("SELECT checksum_sha256 FROM platform.schema_migrations WHERE version=%s", (version,))
                           if cur.fetchone() != (checksum,):
                               raise RuntimeError(f'CSR authorization migration {version} is missing or mismatched')
-              print({'schema_ready': ['098', '158', '159', '160'], 'migration_apply': 'disabled'})
+              print({'schema_ready': ['098', '158', '159', '160', '161'], 'migration_apply': 'disabled'})
           env:
             - name: TRADING_POSTGRES_DSN
               valueFrom:
@@ -54,7 +55,7 @@ spec:
             requests: {cpu: 50m, memory: 64Mi}
             limits: {cpu: 300m, memory: 256Mi}
         - name: context-v1-import
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:e5f4b1ee9004a9900549309dd7c57fc5abfecc11304f94377285ede02e17c1cb
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:19d58a4a0dc9e390329f40d1b27cd64624d4fd4a1d21a401ac9f7ea7772cfa57
           imagePullPolicy: IfNotPresent
           command: [python, -m, context_structure_retrace.bootstrap_runtime]
           args: [--offline]

@@ -35,7 +35,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: ghcr.io/strat-relay/trading-platform-control-api@sha256:a2ec7aaa6e6700012de089bdfd2f97cd2ddd65482b14fa09c37c0d131345b3b6
+          image: ghcr.io/strat-relay/trading-platform-control-api@sha256:c6e50a09bb96ff6adebbe5cb59bd9e8faf3638977b97fa3c56bd4df7fff7ff41
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -57,6 +57,27 @@ spec:
                   name: stratrelay-auth-secrets
                   key: jwt-issuer
                   optional: true
+            # Console execution promotion (migration 161). Dedicated secret
+            # references are optional so a missing provisioning step fails closed
+            # in the promotion API, without taking unrelated API reads offline.
+            - name: TRADING_CSR_APPROVER_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: trading-csr-approver-db
+                  key: dsn
+                  optional: true
+            - name: TRADING_CSR_CONTROL_PLANE_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: trading-csr-control-plane-db
+                  key: dsn
+                  optional: true
+            - name: CSR_PROMOTION_WORKLOAD_IDENTITY
+              value: trading/mt5-native-bridge-main-runtime/orchestrator-shadow
+            # Studio V1 records separate decisions for a single human operator.
+            # Set true in installations requiring two different human operators.
+            - name: CSR_PROMOTION_REQUIRE_DISTINCT_OPERATOR
+              value: "false"
             # Catalog writes require signed IAM OPS_ADMIN authorization and
             # verified IAM actor attribution in platform-tools. This switch
             # does not grant operator roles or bypass JWT verification.

@@ -32,6 +32,19 @@ COMPONENT_RELEASES={
 }
 
 
+PROMOTION_RELEASE = {
+    'repository': 'strat-relay/platform-tools',
+    'workflow': 'Release',
+    'run_number': 518,
+    'run_id': 50123119660,
+    'commit': '71b48c79364f94c119c2fa4448d4271c183514b5',
+    'runtime_reference': 'ghcr.io/strat-relay/trading-platform-runtime@sha256:19d58a4a0dc9e390329f40d1b27cd64624d4fd4a1d21a401ac9f7ea7772cfa57',
+    'control_api_reference': 'ghcr.io/strat-relay/trading-platform-control-api@sha256:c6e50a09bb96ff6adebbe5cb59bd9e8faf3638977b97fa3c56bd4df7fff7ff41'
+}
+PROMOTION_WORKLOADS = {MAIN, 'platform-signals-api'}
+PROMOTION_MIGRATION_161 = 'ed7dbddf56f73f2ebbf247e82d35416f070b734748814f693dd89b1960c8094b'
+
+
 def _resources(documents):
     resources={(d['kind'],d['metadata']['name']):d for d in documents if d}
     return resources
@@ -98,10 +111,96 @@ def validate(documents,release=None):
             'backend_release_prerequisite':'platform-tools PR #344 main release and image promotion must be verified before merge'}
 
 
+def _validate_promotion_component(documents, scope, base_documents):
+    """Release 518: only Console promotion runtime/API wiring, no other rollout."""
+    assert scope.get('release') == PROMOTION_RELEASE, 'unapproved promotion release provenance'
+    assert set(scope.get('workloads', ())) == PROMOTION_WORKLOADS, 'promotion workload scope mismatch'
+    resources, image = _validate_common(documents, PROMOTION_RELEASE['runtime_reference'])
+    base = _resources(base_documents)
+    assert set(resources) == set(base), 'promotion and base renders have different resource sets'
+    changed = {key for key in resources if resources[key] != base[key]}
+    assert changed == {('Deployment', name) for name in PROMOTION_WORKLOADS}, 'unexpected promotion resource changes'
+
+    # Normalize only the approved fields. Everything else, including migration
+    # Jobs and unrelated workloads, must match the base render exactly.
+    def normalize_added_env(container, old, required):
+        names = set(required)
+        assert not names.intersection(e['name'] for e in old['env']), 'promotion env already exists in base'
+        for name, value in required.items():
+            expected = {'name': name, 'value' if isinstance(value, str) else 'valueFrom': value}
+            assert [e for e in container['env'] if e['name'] == name] == [expected], f'bad promotion binding: {name}'
+        container['env'] = [e for e in container['env'] if e['name'] not in names]
+
+    key = ('Deployment', MAIN)
+    actual = deepcopy(resources[key])
+    original = base[key]
+    pod = actual['spec']['template']['spec']
+    old_pod = original['spec']['template']['spec']
+    for field in ('containers', 'initContainers'):
+        old_by_name = {c['name']: c for c in old_pod[field]}
+        assert set(old_by_name) == {c['name'] for c in pod[field]}
+        for c in pod[field]:
+            old = old_by_name[c['name']]
+            assert c['image'] == image
+            c['image'] = old['image']
+            if c['name'] == 'orchestrator-shadow':
+                expected = {
+                    'RUNTIME_INSTANCE_ID': {'fieldRef': {'fieldPath': 'metadata.name'}},
+                    'RUNTIME_WORKLOAD_IDENTITY': 'trading/mt5-native-bridge-main-runtime/orchestrator-shadow',
+                    'RUNTIME_IMAGE_DIGEST': image.split('@', 1)[1],
+                    'RUNTIME_CONFIG_REVISION': {'secretKeyRef': {'name': 'trading-csr-runtime-authorization', 'key': 'config_revision', 'optional': True}},
+                    'CSR_RUNTIME_ASSIGNMENTS': {'secretKeyRef': {'name': 'trading-csr-runtime-authorization', 'key': 'assignments', 'optional': True}},
+                }
+                for name, value in expected.items():
+                    assert [e for e in c['env'] if e['name'] == name] == [
+                        {'name': name, 'value' if isinstance(value, str) else 'valueFrom': value}
+                    ], f'bad CSR binding: {name}'
+                normalize_added_env(c, old, {'CSR_RUNTIME_DISCOVER_ASSIGNMENTS': 'true'})
+                next(e for e in c['env'] if e['name'] == 'RUNTIME_IMAGE_DIGEST')['value'] = next(
+                    e for e in old['env'] if e['name'] == 'RUNTIME_IMAGE_DIGEST')['value']
+            if c['name'] == 'context-v1-schema':
+                assert len(old['args']) == len(c['args']) == 1
+                previous = old['args'][0]
+                line160 = "('160', '42aca0aff0e23098289b43b1b4ffd364faa4ccaf77e1a5984d44e24582b69e6f'),"
+                line161 = f"('161', '{PROMOTION_MIGRATION_161}'),"
+                assert line160 in previous and "['098', '158', '159', '160']" in previous
+                expected_script = previous.replace(line160, line160 + '\n            ' + line161).replace(
+                    "['098', '158', '159', '160']", "['098', '158', '159', '160', '161']")
+                assert c['args'] == [expected_script], 'exact read-only migration 161 gate required'
+                assert 'SET TRANSACTION READ ONLY' in expected_script and 'apply_migrations' not in expected_script
+                c['args'] = old['args']
+    assert actual == original, 'unapproved Context promotion configuration change'
+
+    key = ('Deployment', 'platform-signals-api')
+    actual = deepcopy(resources[key])
+    original = base[key]
+    pod = actual['spec']['template']['spec']
+    old_pod = original['spec']['template']['spec']
+    assert [c['name'] for c in pod['containers']] == ['api']
+    c, old = pod['containers'][0], old_pod['containers'][0]
+    assert c['image'] == PROMOTION_RELEASE['control_api_reference'], 'control API must use the approved release image'
+    c['image'] = old['image']
+    normalize_added_env(c, old, {
+        'TRADING_CSR_APPROVER_DSN': {'secretKeyRef': {'name': 'trading-csr-approver-db', 'key': 'dsn', 'optional': True}},
+        'TRADING_CSR_CONTROL_PLANE_DSN': {'secretKeyRef': {'name': 'trading-csr-control-plane-db', 'key': 'dsn', 'optional': True}},
+        'CSR_PROMOTION_WORKLOAD_IDENTITY': 'trading/mt5-native-bridge-main-runtime/orchestrator-shadow',
+        'CSR_PROMOTION_REQUIRE_DISTINCT_OPERATOR': 'false',
+    })
+    assert actual == original, 'unapproved control API promotion configuration change'
+    collector = resources[('Deployment', 'market-data-collector')]
+    collector_env = {e['name']: e.get('value') for e in collector['spec']['template']['spec']['containers'][0]['env']}
+    assert collector_env.get('MARKET_DATA_EVENT_MODE') == 'JETSTREAM_OUTBOX'
+    return {'configuration_valid': True, 'validation_mode': 'component',
+            'runtime_image': image, 'control_api_image': PROMOTION_RELEASE['control_api_reference'],
+            'release_run': 518, 'unchanged_workload': 'signal-confidence-reconcile'}
+
+
 def validate_component(documents,scope,base_documents):
     assert scope.get('mode')=='component','component validation requires an explicit component scope'
     release=scope.get('release') or {}
     release_number=release.get('run_number')
+    if release_number == 518:
+        return _validate_promotion_component(documents, scope, base_documents)
     assert release_number in COMPONENT_RELEASES,'unsupported component release'
     expected_release=COMPONENT_RELEASES[release_number]
     assert release==expected_release,'component release provenance is not the approved immutable artifact'
