@@ -42,7 +42,7 @@ spec:
           # Phase 2 market-data completeness: positive TF validation (continuity, freshness,
           # required history), complete_timeframes written to Redis state+snapshot, all-or-nothing
           # event gate preserved. Preserve the intentional production overlay.
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:0ad5fa60a4ff8c7202ed72d7d8cb782deaa6d7ed526777914656fdf995950daf
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:6f02da00a0116188fd357f5c553ec249325f8141cf68b294bb68fdd92d6d2129
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "market_data_cache.service"]
           envFrom:
