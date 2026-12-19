@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: resolver
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:0706d0def79f4a963f85c30c302e2b531704c1e8e1ca66b98aa07a946057cecb
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:0172dc5991c972fe90cc7149042fdacfd7de288f092ffee70f56ea8a31566c5a
           imagePullPolicy: IfNotPresent
           command:
             - sh
