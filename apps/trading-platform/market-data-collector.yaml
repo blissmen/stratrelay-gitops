@@ -70,6 +70,8 @@ spec:
               value: redis://:$(REDIS_PASSWORD)@trading-redis.trading.svc:6379/0
             - name: MARKET_QUOTE_REFRESH_SECONDS
               value: "2"
+            - name: MARKET_QUOTE_MAX_AGE_SECONDS
+              value: "60"
             - name: MARKET_QUOTES_PER_PASS
               value: "10"
             # 3 concurrent workers allow BTC/XAU/USDJPY to progress in parallel.
