@@ -39,6 +39,7 @@ resources:
   - trading-postgres.yaml
   - trading-redis.yaml
   - market-data-collector.yaml
+  - market-bias-observer.yaml
   - broker-view-populator.yaml
   - unified-outcome-resolver.yaml
   - cloudflared.yaml
