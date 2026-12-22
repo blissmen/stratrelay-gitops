@@ -34,7 +34,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: orchestrator-shadow
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:14f3e3014d40389a85c1d7be00756c2dc175e515b0a2d02a0c732ec4d7970352
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:3cc176567c2981ef4fc597db3016b37c0cda56d784a8c838c6c334b2e5f69701
           imagePullPolicy: IfNotPresent
           command:
             - sh
@@ -126,7 +126,7 @@ spec:
             capabilities:
               drop: [ALL]
         - name: context-paper
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:14f3e3014d40389a85c1d7be00756c2dc175e515b0a2d02a0c732ec4d7970352
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:3cc176567c2981ef4fc597db3016b37c0cda56d784a8c838c6c334b2e5f69701
           imagePullPolicy: IfNotPresent
           command:
             - sh
@@ -176,7 +176,7 @@ spec:
           # V2 is an independent research-only evaluator. It must not share V1's
           # state, manifest, lock, or ledger even though both runners use the same
           # runtime PVC and read-only market-data path.
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:14f3e3014d40389a85c1d7be00756c2dc175e515b0a2d02a0c732ec4d7970352
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:3cc176567c2981ef4fc597db3016b37c0cda56d784a8c838c6c334b2e5f69701
           imagePullPolicy: IfNotPresent
           command:
             - sh
@@ -227,7 +227,7 @@ spec:
         - name: context-post-exit-observer
           # Research-only observer. It shares the Context state PVC but has no bridge,
           # PostgreSQL, execution, or broker credentials.
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:14f3e3014d40389a85c1d7be00756c2dc175e515b0a2d02a0c732ec4d7970352
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:3cc176567c2981ef4fc597db3016b37c0cda56d784a8c838c6c334b2e5f69701
           imagePullPolicy: IfNotPresent
           command:
             - python

@@ -36,7 +36,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: router
-          image: ghcr.io/strat-relay/trading-platform-api-router@sha256:2d9a9f8d6b201247d97f1b7f2d166d6899c1ee8bf436133a3defe14d903d6ae1
+          image: ghcr.io/strat-relay/trading-platform-api-router@sha256:a12ae55d22eece11083899a3fc883987bcf62ef71fc27d4ae168319742195393
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
