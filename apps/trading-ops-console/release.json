@@ -1,12 +1,12 @@
 {
   "repository": "blissmen/trading-ops-console",
-  "commit": "74db27c4d9d3f2819f3f4a702777591a8d4041ce",
+  "commit": "b0baabb76054e51dad243cc4cc2de0cc815e74b1",
   "images": [
     {
       "name": "trading-ops-console",
-      "tag": "sha-74db27c4d9d3f2819f3f4a702777591a8d4041ce",
-      "digest": "sha256:9c775a015532d2b32853f746a80b5231bf7ed73068cde59a2dbe45f5bf433d5b",
-      "reference": "ghcr.io/blissmen/trading-ops-console@sha256:9c775a015532d2b32853f746a80b5231bf7ed73068cde59a2dbe45f5bf433d5b"
+      "tag": "sha-b0baabb76054e51dad243cc4cc2de0cc815e74b1",
+      "digest": "sha256:320c5d8a8b357626f9a877cb8b1eedec395a9d42b1c09a88e5e72c535d516433",
+      "reference": "ghcr.io/blissmen/trading-ops-console@sha256:320c5d8a8b357626f9a877cb8b1eedec395a9d42b1c09a88e5e72c535d516433"
     }
   ]
 }
