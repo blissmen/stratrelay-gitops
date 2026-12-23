@@ -22,7 +22,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: trading-ops-console
-          image: ghcr.io/blissmen/trading-ops-console@sha256:1103ca17ce0f89c64276fd500f76157fb00069b183fb71ac7f6ed7ba781f8c2d
+          image: ghcr.io/blissmen/trading-ops-console@sha256:9c775a015532d2b32853f746a80b5231bf7ed73068cde59a2dbe45f5bf433d5b
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
