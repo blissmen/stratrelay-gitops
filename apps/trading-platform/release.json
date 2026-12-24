@@ -1,30 +1,30 @@
 {
   "repository": "strat-relay/platform-tools",
-  "commit": "91765de6f5b69777ebe6fa731a1de03029d8bff4",
+  "commit": "6f8dadefececcc8eb2cc6c9f3b8d50ab4045d06c",
   "images": [
     {
       "name": "trading-platform-api-router",
-      "tag": "sha-91765de6f5b69777ebe6fa731a1de03029d8bff4",
-      "digest": "sha256:2f34b0346b95ba152f3bbf6e9116dfa0bf205cae28e9cd4130eb36134853e843",
-      "reference": "ghcr.io/strat-relay/trading-platform-api-router@sha256:2f34b0346b95ba152f3bbf6e9116dfa0bf205cae28e9cd4130eb36134853e843"
+      "tag": "sha-6f8dadefececcc8eb2cc6c9f3b8d50ab4045d06c",
+      "digest": "sha256:31cad6ec5984ce89e65c60ab2d2cb5b769a15a48e48a00f4cd8777e48266c822",
+      "reference": "ghcr.io/strat-relay/trading-platform-api-router@sha256:31cad6ec5984ce89e65c60ab2d2cb5b769a15a48e48a00f4cd8777e48266c822"
     },
     {
       "name": "trading-platform-control-api",
-      "tag": "sha-91765de6f5b69777ebe6fa731a1de03029d8bff4",
-      "digest": "sha256:5cb2a365ee4635f6cce9e72bba7367de0de57b3ebb2bfbc2ea2a78a8fdf6f362",
-      "reference": "ghcr.io/strat-relay/trading-platform-control-api@sha256:5cb2a365ee4635f6cce9e72bba7367de0de57b3ebb2bfbc2ea2a78a8fdf6f362"
+      "tag": "sha-6f8dadefececcc8eb2cc6c9f3b8d50ab4045d06c",
+      "digest": "sha256:406866062e164afa667c649a7c2b823b343c74b067a59518ae177a105a0a61b3",
+      "reference": "ghcr.io/strat-relay/trading-platform-control-api@sha256:406866062e164afa667c649a7c2b823b343c74b067a59518ae177a105a0a61b3"
     },
     {
       "name": "trading-platform-realtime-api",
-      "tag": "sha-91765de6f5b69777ebe6fa731a1de03029d8bff4",
-      "digest": "sha256:64ade1bc75e365e4ecb90e9faa68548d3ffe8bc4db1625f9699858f763d60fcb",
-      "reference": "ghcr.io/strat-relay/trading-platform-realtime-api@sha256:64ade1bc75e365e4ecb90e9faa68548d3ffe8bc4db1625f9699858f763d60fcb"
+      "tag": "sha-6f8dadefececcc8eb2cc6c9f3b8d50ab4045d06c",
+      "digest": "sha256:8a40e8a7f3d16f9a65be695b522a7a4a1ff0cbb6b896790ac1ecb502d9863c7c",
+      "reference": "ghcr.io/strat-relay/trading-platform-realtime-api@sha256:8a40e8a7f3d16f9a65be695b522a7a4a1ff0cbb6b896790ac1ecb502d9863c7c"
     },
     {
       "name": "trading-platform-runtime",
-      "tag": "sha-91765de6f5b69777ebe6fa731a1de03029d8bff4",
-      "digest": "sha256:6b10173bfe6766085453f42dceeba9c742e499d2c4e446dd48291cd19a04229e",
-      "reference": "ghcr.io/strat-relay/trading-platform-runtime@sha256:6b10173bfe6766085453f42dceeba9c742e499d2c4e446dd48291cd19a04229e"
+      "tag": "sha-6f8dadefececcc8eb2cc6c9f3b8d50ab4045d06c",
+      "digest": "sha256:1362645c0a970a70ed14cdcdd9eca5e74c793e8c8066beaecef057066a316cf2",
+      "reference": "ghcr.io/strat-relay/trading-platform-runtime@sha256:1362645c0a970a70ed14cdcdd9eca5e74c793e8c8066beaecef057066a316cf2"
     }
   ]
 }
