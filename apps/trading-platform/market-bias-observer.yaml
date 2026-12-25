@@ -42,6 +42,10 @@ spec:
                   key: TRADING_POSTGRES_DSN
             - name: MARKET_BIAS_POLL_SECONDS
               value: "60"
+            # Forward qualification is shadow-only; it records observations and
+            # never enables signal publication or execution enforcement.
+            - name: CANDIDATE_F_SHADOW
+              value: "1"
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
