@@ -1,8 +1,9 @@
 # Shared orchestrator library activation
 
 This rollout depends on platform-tools PR #572 and its normal main release.
-Keep it draft until the released runtime/API images are promoted and migration
-170 is applied by the administrative migration path. Do not substitute a
+The released runtime/API images are promoted in PR #1016. The isolated
+administrative migration Job is merged in PR #1017; the read-only startup gate
+requires its exact migration-170 ledger entry before activation can start. Do not substitute a
 branch image or run the migration through ordinary runtime credentials.
 
 The rollout enables `MANAGED_LIBRARY_OBSERVATION_ENABLED` on the existing
