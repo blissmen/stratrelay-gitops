@@ -1,0 +1,124 @@
+# One-shot administrative migration; ordinary runtime permissions stay restricted.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: managed-library-schema-170
+  namespace: trading
+  labels:
+    app.kubernetes.io/name: trading-platform-schema-migrations
+    app.kubernetes.io/component: schema-migration
+    app.kubernetes.io/part-of: trading-platform
+  annotations:
+    stratrelay.io/source-commit: 9fa321cceff343ae4c0bb65d44e048b595219323
+    stratrelay.io/migration: '170'
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 180
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: trading-platform-schema-migrations
+        app.kubernetes.io/component: schema-migration
+        app.kubernetes.io/part-of: trading-platform
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      imagePullSecrets:
+      - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: migrate-170
+        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:2fc7b36afa398ffd51d94a164ce200f83043d9b94c36b9a008c92a228981add7
+        imagePullPolicy: IfNotPresent
+        command:
+        - python
+        - -c
+        args:
+        - |
+          import hashlib
+          import json
+          from pathlib import Path
+
+          from postgres.config import PostgresConfig
+          from postgres.db import connect
+
+          path = Path('/app/postgres/migrations/170_managed_library_observation.sql')
+          expected = '51bfff98d547429b37612bccdcad0db1d923083056d569f1f96d6034dd2a1e1f'
+          if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+              raise RuntimeError('migration 170 image checksum mismatch')
+          config = PostgresConfig.from_env()
+          config.require_explicit_target()
+          with connect(config) as conn:
+              with conn.cursor() as cur:
+                  cur.execute("SET LOCAL statement_timeout='60s'")
+                  cur.execute("SET LOCAL lock_timeout='15s'")
+                  cur.execute("SET LOCAL idle_in_transaction_session_timeout='30s'")
+                  cur.execute('SELECT current_database(),pg_is_in_recovery(),current_user')
+                  database, recovery, actor = cur.fetchone()
+                  if database != 'trading_platform' or recovery or actor == 'trading_app':
+                      raise RuntimeError('administrative trading_platform primary required')
+                  cur.execute("SELECT pg_advisory_xact_lock(hashtext('mt5-native-bridge-schema-migrations'))")
+                  cur.execute("SELECT checksum_sha256 FROM platform.schema_migrations WHERE version='169'")
+                  if cur.fetchone() is None:
+                      raise RuntimeError('prerequisite migration 169 must be applied first')
+                  cur.execute("SELECT filename,checksum_sha256 FROM platform.schema_migrations WHERE version='170'")
+                  applied = cur.fetchone()
+                  if applied is not None:
+                      if applied != (path.name, expected):
+                          raise RuntimeError('existing migration 170 ledger conflict')
+                      result = 'ALREADY_APPLIED'
+                  else:
+                      cur.execute(path.read_text())
+                      cur.execute('INSERT INTO platform.schema_migrations(version,filename,checksum_sha256) VALUES(%s,%s,%s)',
+                                  ('170',path.name,expected))
+                      result = 'APPLIED'
+                  for signature in ('research.begin_managed_library_observation(jsonb,bigint)',
+                                    'research.commit_managed_library_observation(uuid,bigint,jsonb,jsonb,jsonb)'):
+                      cur.execute("SELECT has_function_privilege('trading_app',%s,'EXECUTE')", (signature,))
+                      if cur.fetchone() != (True,):
+                          raise RuntimeError('runtime observation RPC grant missing')
+                  for table, privilege in (('research.strategy_library_forward_state','UPDATE'),
+                                           ('research.strategy_library_forward_event','INSERT')):
+                      cur.execute('SELECT has_table_privilege(%s,%s,%s)',('trading_app',table,privilege))
+                      if cur.fetchone() != (False,):
+                          raise RuntimeError('unexpected broad runtime research write grant')
+          print(json.dumps({'migration':'170','checksum':expected,'result':result,'database':database}))
+        env:
+        - name: PGHOST
+          value: trading-postgres.trading.svc.cluster.local
+        - name: PGPORT
+          value: '5432'
+        - name: PGDATABASE
+          value: trading_platform
+        - name: PGUSER
+          valueFrom:
+            secretKeyRef:
+              name: trading-postgres-auth
+              key: POSTGRES_ADMIN_USER
+        - name: PGPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: trading-postgres-auth
+              key: POSTGRES_ADMIN_PASSWORD
+        - name: PGCONNECT_TIMEOUT
+          value: '10'
+        - name: PYTHONDONTWRITEBYTECODE
+          value: '1'
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 300m
+            memory: 256Mi

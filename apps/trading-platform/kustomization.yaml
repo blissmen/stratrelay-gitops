@@ -36,6 +36,7 @@ resources:
   # updated by the application runtime rollout.
   - trading-platform-schema-migrations.yaml
   - trading-platform-schema-migrations-network.yaml
+  - managed-library-schema-170.yaml
   - trading-postgres.yaml
   - trading-redis.yaml
   - market-data-collector.yaml
