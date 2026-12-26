@@ -1,3 +1,4 @@
+# stratrelay-release: frozen
 # One-shot administrative migration; ordinary runtime permissions stay restricted.
 apiVersion: batch/v1
 kind: Job
