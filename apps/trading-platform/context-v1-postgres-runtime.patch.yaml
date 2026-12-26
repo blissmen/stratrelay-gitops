@@ -1,4 +1,5 @@
 # Requires platform-tools PR #344's main release before this change is merged.
+# Managed library lifecycle also requires PR #572's release and migration 170.
 # Kustomize copies the promoted context-paper digest to both init containers.
 apiVersion: apps/v1
 kind: Deployment
@@ -20,6 +21,7 @@ spec:
             - |
               # Verify the required schema without applying pending migrations.
               from context_structure_retrace.runtime_store import RuntimeStore
+              from orchestration.managed_library import ManagedLibraryObserver
               from postgres.db import connect
               store = RuntimeStore(connect_fn=connect)
               with store.connect(readonly=True) as conn:
@@ -33,11 +35,20 @@ spec:
                           ('159', 'c6bf61954b62b95063e637a76db81e559fae16406789cccf98cd27b520e87fb5'),
                           ('160', '42aca0aff0e23098289b43b1b4ffd364faa4ccaf77e1a5984d44e24582b69e6f'),
                           ('161', 'ed7dbddf56f73f2ebbf247e82d35416f070b734748814f693dd89b1960c8094b'),
+                          ('170', '51bfff98d547429b37612bccdcad0db1d923083056d569f1f96d6034dd2a1e1f'),
                       ):
                           cur.execute("SELECT checksum_sha256 FROM platform.schema_migrations WHERE version=%s", (version,))
                           if cur.fetchone() != (checksum,):
                               raise RuntimeError(f'CSR authorization migration {version} is missing or mismatched')
-              print({'schema_ready': ['098', '158', '159', '160', '161'], 'migration_apply': 'disabled'})
+                      for signature in (
+                          'research.begin_managed_library_observation(jsonb,bigint)',
+                          'research.commit_managed_library_observation(uuid,bigint,jsonb,jsonb,jsonb)',
+                      ):
+                          cur.execute('SELECT has_function_privilege(current_user,%s,\'EXECUTE\')', (signature,))
+                          if cur.fetchone() != (True,):
+                              raise RuntimeError(f'managed observation RPC unavailable: {signature}')
+                      cur.execute('SELECT 1 FROM research.managed_library_observation LIMIT 0')
+              print({'schema_ready': ['098', '158', '159', '160', '161', '170'], 'migration_apply': 'disabled'})
           env:
             - name: TRADING_POSTGRES_DSN
               valueFrom:
@@ -93,6 +104,7 @@ spec:
             - {name: CONTEXT_V1_RUNTIME_INSTANCE, value: phase6}
         - name: orchestrator-shadow
           env:
+            - {name: MANAGED_LIBRARY_OBSERVATION_ENABLED, value: 'true'}
             - {name: CONTEXT_V1_STORAGE_MODE, value: POSTGRES}
             - {name: CONTEXT_V1_RUNTIME_STREAM, value: 'context-v1:phase6'}
             - {name: CONTEXT_V1_RUNTIME_INSTANCE, value: phase6}

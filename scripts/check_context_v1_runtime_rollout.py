@@ -84,6 +84,16 @@ def _validate_common(documents, expected_image):
         assert env['CONTEXT_V1_RUNTIME_INSTANCE']['value']=='phase6',name+' instance mismatch'
     env={e['name']:e for e in containers['orchestrator-shadow']['env']}
     assert env['SIGNAL_CONFIDENCE_CAPTURE']['value']=='true'
+    if env.get('MANAGED_LIBRARY_OBSERVATION_ENABLED', {}).get('value') == 'true':
+        assert 'from orchestration.managed_library import ManagedLibraryObserver' in schema, 'managed runtime capability gate missing'
+        assert "('170', '51bfff98d547429b37612bccdcad0db1d923083056d569f1f96d6034dd2a1e1f')" in schema, 'managed observation migration gate missing'
+        assert 'SET TRANSACTION READ ONLY' in schema and 'apply_migrations' not in schema, 'managed schema gate must be read-only'
+        assert all(signature in schema for signature in (
+            'research.begin_managed_library_observation(jsonb,bigint)',
+            'research.commit_managed_library_observation(uuid,bigint,jsonb,jsonb,jsonb)',
+        )), 'managed RPC permission gates missing'
+        assert 'has_function_privilege' in schema, 'managed RPC access must be checked'
+        assert env['RUNTIME_IMAGE_DIGEST']['value'] == containers['orchestrator-shadow']['image'].split('@', 1)[1], 'attestation must identify the actual runtime image'
     cron=resources[('CronJob','signal-confidence-reconcile')]['spec']
     assert cron['concurrencyPolicy']=='Forbid'
     assert cron['schedule']=='* * * * *'

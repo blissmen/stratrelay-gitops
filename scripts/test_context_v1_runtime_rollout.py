@@ -168,6 +168,29 @@ class ContextRuntimeRolloutTests(unittest.TestCase):
         job['spec']['template']['spec']['containers'][0]['image'] = 'wrong-image'
         self.rejected()
 
+    def managed_only(self):
+        env=next(c for c in self.spec['containers'] if c['name']=='orchestrator-shadow')['env']
+        if not any(e['name']=='MANAGED_LIBRARY_OBSERVATION_ENABLED' and e.get('value')=='true' for e in env):
+            self.skipTest('managed library rollout only')
+
+    def test_managed_library_requires_exact_migration(self):
+        self.managed_only()
+        self.spec['initContainers'][0]['args'][0]=self.spec['initContainers'][0]['args'][0].replace(
+            '51bfff98d547429b37612bccdcad0db1d923083056d569f1f96d6034dd2a1e1f','0'*64)
+        self.rejected()
+
+    def test_managed_library_requires_new_image_capability(self):
+        self.managed_only()
+        self.spec['initContainers'][0]['args'][0]=self.spec['initContainers'][0]['args'][0].replace(
+            'from orchestration.managed_library import ManagedLibraryObserver','')
+        self.rejected()
+
+    def test_managed_library_rejects_stale_attestation_image(self):
+        self.managed_only()
+        env=next(c for c in self.spec['containers'] if c['name']=='orchestrator-shadow')['env']
+        next(e for e in env if e['name']=='RUNTIME_IMAGE_DIGEST')['value']='sha256:'+'0'*64
+        self.rejected()
+
     def test_mismatched_release_provenance_is_rejected(self):
         if self.mode=='component':
             scope=deepcopy(self.scope)

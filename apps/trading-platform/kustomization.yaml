@@ -128,6 +128,20 @@ configMapGenerator:
 # All cutover containers consume the same promoted main-release digest. The
 # backend PR must be merged/released and its normal image promotion merged first.
 replacements:
+  # Attestation and restart compatibility must identify the actual runtime image.
+  - source:
+      kind: Deployment
+      name: mt5-native-bridge-main-runtime
+      fieldPath: spec.template.spec.containers.[name=orchestrator-shadow].image
+      options:
+        delimiter: '@'
+        index: 1
+    targets:
+      - select:
+          kind: Deployment
+          name: mt5-native-bridge-main-runtime
+        fieldPaths:
+          - spec.template.spec.containers.[name=orchestrator-shadow].env.[name=RUNTIME_IMAGE_DIGEST].value
   - source:
       kind: Deployment
       name: mt5-native-bridge-main-runtime
