@@ -1,4 +1,3 @@
-# Stage at zero until the release containing migration 171 has been applied.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -8,7 +7,7 @@ metadata:
     app.kubernetes.io/name: execution-quality
     app.kubernetes.io/part-of: trading-platform
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -29,6 +28,50 @@ spec:
         runAsGroup: 65532
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+      - name: verify-quality-schema
+        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:ff1c0265b12234be4ff8da451549fe3de402e27f00192e853b2b7f6589c09e7b
+        imagePullPolicy: IfNotPresent
+        command:
+        - python
+        - -c
+        - |
+          from postgres.config import PostgresConfig
+          from postgres.db import connect
+          cfg = PostgresConfig.from_env()
+          cfg.require_explicit_target()
+          with connect(cfg) as conn, conn.cursor() as cur:
+              cur.execute("SET TRANSACTION READ ONLY")
+              cur.execute("SET LOCAL statement_timeout='5s'")
+              for table, rights in (
+                  ('market_data.quality_quote', 'SELECT INSERT DELETE'),
+                  ('market_data.quality_status', 'SELECT INSERT UPDATE'),
+                  ('strategy.execution_quality', 'SELECT INSERT UPDATE DELETE'),
+              ):
+                  for right in rights.split():
+                      cur.execute("SELECT has_table_privilege(%s, %s)", (table, right))
+                      if cur.fetchone() != (True,):
+                          raise RuntimeError(f'Migration 171 missing {right} on {table}')
+          print('Execution quality tables and runtime grants verified')
+        env:
+        - name: TRADING_POSTGRES_DSN
+          valueFrom:
+            secretKeyRef:
+              name: trading-runtime-endpoints
+              key: TRADING_POSTGRES_DSN
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 20m
+            memory: 64Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
       containers:
       - name: analytics
         image: ghcr.io/strat-relay/trading-platform-runtime@sha256:ff1c0265b12234be4ff8da451549fe3de402e27f00192e853b2b7f6589c09e7b
