@@ -41,6 +41,7 @@ resources:
   - trading-redis.yaml
   - market-data-collector.yaml
   - market-bias-observer.yaml
+  - execution-quality.yaml
   - broker-view-populator.yaml
   - unified-outcome-resolver.yaml
   - cloudflared.yaml
