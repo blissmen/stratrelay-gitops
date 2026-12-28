@@ -31,7 +31,7 @@ spec:
       containers:
         - name: observer
           # Platform release 9b9d6513484f, verified release build digest.
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:ff1c0265b12234be4ff8da451549fe3de402e27f00192e853b2b7f6589c09e7b
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:fa6037c4425c864bc7d32ccf0c19f2764ce1c39d32d06b015bd2ba4786886e5f
           imagePullPolicy: IfNotPresent
           command: [python, -m, market_directional_bias.observer]
           env:

@@ -353,7 +353,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: verify-research-registration
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:ff1c0265b12234be4ff8da451549fe3de402e27f00192e853b2b7f6589c09e7b
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:fa6037c4425c864bc7d32ccf0c19f2764ce1c39d32d06b015bd2ba4786886e5f
           command: [python, /config/preflight.py]
           envFrom:
             - secretRef:
@@ -389,7 +389,7 @@ spec:
             - {mountPath: /config, name: manifest, readOnly: true}
       containers:
         - name: observer
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:ff1c0265b12234be4ff8da451549fe3de402e27f00192e853b2b7f6589c09e7b
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:fa6037c4425c864bc7d32ccf0c19f2764ce1c39d32d06b015bd2ba4786886e5f
           imagePullPolicy: IfNotPresent
           command: [python, -m, research.price_action_forward_runtime, run]
           envFrom:
@@ -485,7 +485,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: verify-research-registration
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:ff1c0265b12234be4ff8da451549fe3de402e27f00192e853b2b7f6589c09e7b
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:fa6037c4425c864bc7d32ccf0c19f2764ce1c39d32d06b015bd2ba4786886e5f
           command: [python, /config/preflight.py]
           envFrom:
             - secretRef:
@@ -521,7 +521,7 @@ spec:
             - {mountPath: /config, name: manifest, readOnly: true}
       containers:
         - name: observer
-          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:ff1c0265b12234be4ff8da451549fe3de402e27f00192e853b2b7f6589c09e7b
+          image: ghcr.io/strat-relay/trading-platform-runtime@sha256:fa6037c4425c864bc7d32ccf0c19f2764ce1c39d32d06b015bd2ba4786886e5f
           imagePullPolicy: IfNotPresent
           command: [python, -m, research.price_action_forward_runtime, run]
           envFrom:
