@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       initContainers:
       - name: verify-quality-schema
-        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:fa6037c4425c864bc7d32ccf0c19f2764ce1c39d32d06b015bd2ba4786886e5f
+        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:40f7b41e2a6928fcf6ee8780a7a01c66376ff19daaf404481296ed28b247adc4
         imagePullPolicy: IfNotPresent
         command:
         - python
@@ -74,7 +74,7 @@ spec:
             memory: 256Mi
       containers:
       - name: analytics
-        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:fa6037c4425c864bc7d32ccf0c19f2764ce1c39d32d06b015bd2ba4786886e5f
+        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:40f7b41e2a6928fcf6ee8780a7a01c66376ff19daaf404481296ed28b247adc4
         imagePullPolicy: IfNotPresent
         command:
         - python
@@ -103,7 +103,7 @@ spec:
             cpu: 500m
             memory: 256Mi
       - name: quotes
-        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:fa6037c4425c864bc7d32ccf0c19f2764ce1c39d32d06b015bd2ba4786886e5f
+        image: ghcr.io/strat-relay/trading-platform-runtime@sha256:40f7b41e2a6928fcf6ee8780a7a01c66376ff19daaf404481296ed28b247adc4
         imagePullPolicy: IfNotPresent
         command:
         - python
