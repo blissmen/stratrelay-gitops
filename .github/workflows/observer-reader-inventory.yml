@@ -1,0 +1,23 @@
+name: Observer reader inventory
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - apps/trading-platform/**
+      - scripts/observer_reader_inventory.py
+      - .github/workflows/observer-reader-inventory.yml
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@776406bce94f63e41d621b960d78ee25c8b76ede
+        with:
+          version: v1.33.3
+      - run: python3 -m pip install PyYAML==6.0.3
+      - name: Inventory rendered production observer images
+        shell: bash
+        run: |
+          kubectl kustomize apps/trading-platform | python3 scripts/observer_reader_inventory.py | tee -a "$GITHUB_STEP_SUMMARY"
