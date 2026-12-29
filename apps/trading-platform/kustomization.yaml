@@ -122,6 +122,9 @@ patches:
   # Route /api/v1/console/ to platform-signals-api which owns the auth endpoint.
   - path: router-nginx-volume.patch.yaml
 
+  # Preserve the evaluator base selected by each run above.
+  - path: observer-readers.patch.yaml
+
 configMapGenerator:
   - name: platform-api-router-nginx
     namespace: trading
