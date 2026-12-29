@@ -1,0 +1,98 @@
+# Reader-only layers from platform-tools workflow 52452891548.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: donchian-breakout-v2-observer, namespace: trading}
+spec:
+  template:
+    spec:
+      containers:
+        - name: observer
+          image: ghcr.io/strat-relay/trading-platform-reader-compat@sha256:209cfe7ef091710dc667c08aaf2795032c979bf667aa3513be0895c1ac45fa40
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ict-smc-forward-v1-observer, namespace: trading}
+spec:
+  template:
+    spec:
+      containers:
+        - name: observer
+          image: ghcr.io/strat-relay/trading-platform-reader-compat@sha256:209cfe7ef091710dc667c08aaf2795032c979bf667aa3513be0895c1ac45fa40
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: mt5-counterpart-daily-observer, namespace: trading}
+spec:
+  template:
+    spec:
+      containers:
+        - name: observer
+          image: ghcr.io/strat-relay/trading-platform-reader-compat@sha256:209cfe7ef091710dc667c08aaf2795032c979bf667aa3513be0895c1ac45fa40
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: trendline-break-retest-v1-observer, namespace: trading}
+spec:
+  template:
+    spec:
+      containers:
+        - name: observer
+          image: ghcr.io/strat-relay/trading-platform-reader-compat@sha256:209cfe7ef091710dc667c08aaf2795032c979bf667aa3513be0895c1ac45fa40
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: swing-position-v1-observer, namespace: trading}
+spec:
+  template:
+    spec:
+      containers:
+        - name: observer
+          image: ghcr.io/strat-relay/trading-platform-reader-compat@sha256:6aca1e39726a6ad6d9ba110c11aa61eea2193e7f6a287f67634a8c85b74f1ba2
+          env:
+            - name: RUNTIME_IMAGE_DIGEST
+              value: sha256:6aca1e39726a6ad6d9ba110c11aa61eea2193e7f6a287f67634a8c85b74f1ba2
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: mt5-counterpart-intraday-observer, namespace: trading}
+spec:
+  template:
+    spec:
+      containers:
+        - name: observer
+          image: ghcr.io/strat-relay/trading-platform-reader-compat@sha256:52327c03030b781844b47e62031eced3aec0ec7babef304cc3b2022d6975d98f
+          env:
+            - name: RUNTIME_IMAGE_DIGEST
+              value: sha256:52327c03030b781844b47e62031eced3aec0ec7babef304cc3b2022d6975d98f
+      initContainers:
+        - name: verify-research-registration
+          image: ghcr.io/strat-relay/trading-platform-reader-compat@sha256:52327c03030b781844b47e62031eced3aec0ec7babef304cc3b2022d6975d98f
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: library-event-observer, namespace: trading}
+spec:
+  template:
+    spec:
+      containers:
+        - name: observer
+          image: ghcr.io/strat-relay/trading-platform-reader-compat@sha256:52327c03030b781844b47e62031eced3aec0ec7babef304cc3b2022d6975d98f
+          env:
+            - name: RUNTIME_IMAGE_DIGEST
+              value: sha256:52327c03030b781844b47e62031eced3aec0ec7babef304cc3b2022d6975d98f
+      initContainers:
+        - name: verify-activation
+          image: ghcr.io/strat-relay/trading-platform-reader-compat@sha256:52327c03030b781844b47e62031eced3aec0ec7babef304cc3b2022d6975d98f
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: library-orchestrator-unified, namespace: trading}
+spec:
+  template:
+    spec:
+      containers:
+        - name: orchestrator
+          image: ghcr.io/strat-relay/trading-platform-reader-compat@sha256:1bd7caed90500fc3de056d0385eb2542c007e0711b7ef404e14b554190fffe3c
+      initContainers:
+        - name: verify-research-registrations
+          image: ghcr.io/strat-relay/trading-platform-reader-compat@sha256:1bd7caed90500fc3de056d0385eb2542c007e0711b7ef404e14b554190fffe3c
